@@ -1,0 +1,43 @@
+{
+  "n": 20000,
+  "seed": 1,
+  "rrn": {
+    "rrn_v1": {
+      "fp_random_13_digits": 39.77,
+      "fp_epoch_millis_2026": 39.67,
+      "fp_numeric_table_row": 44.55,
+      "recall_issued_before_2020_10": 100.0,
+      "recall_issued_after_2020_10": 100.0
+    },
+    "rrn_v2": {
+      "fp_random_13_digits": 1.57,
+      "fp_epoch_millis_2026": 0.0,
+      "fp_numeric_table_row": 1.7,
+      "recall_issued_before_2020_10": 100.0,
+      "recall_issued_after_2020_10": 100.0
+    },
+    "rrn_v3": {
+      "fp_random_13_digits": 0.2,
+      "fp_epoch_millis_2026": 0.0,
+      "fp_numeric_table_row": 0.2,
+      "recall_issued_before_2020_10": 100.0,
+      "recall_issued_after_2020_10": 9.71
+    }
+  },
+  "card": {
+    "card_v1": {
+      "fp_years_row": 100.0,
+      "fp_ports_row": 48.55,
+      "fp_amounts_row": 100.0,
+      "fp_sixteen_digit_blob": 100.0,
+      "recall_valid_cards": 100.0
+    },
+    "card_v2": {
+      "fp_years_row": 0.0,
+      "fp_ports_row": 0.95,
+      "fp_amounts_row": 1.94,
+      "fp_sixteen_digit_blob": 1.83,
+      "recall_valid_cards": 100.0
+    }
+  }
+}
