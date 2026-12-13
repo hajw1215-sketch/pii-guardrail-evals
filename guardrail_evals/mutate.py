@@ -35,21 +35,21 @@ def run_tests() -> tuple[int, str]:
 
 
 def main() -> None:
-    original = TARGET.read_text()
+    original = TARGET.read_text(encoding="utf-8")
     rc, out = run_tests()
     print(f"baseline: {'PASS' if rc == 0 else 'FAIL'}")
     assert rc == 0, out
     try:
         for name, (old, new, append) in MUTANTS.items():
             assert old in original, old
-            TARGET.write_text(original.replace(old, new) + append)
+            TARGET.write_text(original.replace(old, new) + append, encoding="utf-8")
             rc, out = run_tests()
             failed = [l for l in out.splitlines() if l.startswith("FAILED")]
-            print(f"mutant [{name}]: {'CAUGHT' if rc != 0 else 'NOT CAUGHT'} — {len(failed)} test(s) failed")
+            print(f"mutant [{name}]: {'CAUGHT' if rc != 0 else 'NOT CAUGHT'} - {len(failed)} test(s) failed")
             for l in failed:
                 print("   ", l.split("::")[-1].split(" - ")[0])
     finally:
-        TARGET.write_text(original)
+        TARGET.write_text(original, encoding="utf-8")
     rc, _ = run_tests()
     print(f"restored: {'PASS' if rc == 0 else 'FAIL'}")
 

@@ -105,6 +105,8 @@ def llm_verdict(client, model: str, mode: str, text: str):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gpt-4o-mini")
+    ap.add_argument("--save-rows", action="store_true",
+                    help="also write per-row verdicts (synthetic IDs; keep local)")
     ap.add_argument("--mode", choices=["zero_shot", "few_shot_json"], default="zero_shot")
     ap.add_argument("--n-per-cat", type=int, default=150)   # 6 categories × 150 = 900 rows
     ap.add_argument("--seed", type=int, default=1)
@@ -135,7 +137,13 @@ def main() -> None:
             summary["by_category"].setdefault(cat, {})[f"{who}_{key}_pct"] = round(100 * hits / len(sub), 1)
     Path("results").mkdir(exist_ok=True)
     out = Path(f"results/llm_{a.model}_{a.mode}.json")
-    out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1, ensure_ascii=False))
+    # Rows are not written by default. They are synthetic, but they are
+    # well-formed national ID numbers, and a public repo should not ship a
+    # list of those. Use --save-rows when debugging a disagreement locally.
+    payload = {"summary": summary}
+    if a.save_rows:
+        payload["rows"] = rows
+    out.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

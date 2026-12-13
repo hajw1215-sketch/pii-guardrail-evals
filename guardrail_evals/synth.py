@@ -44,6 +44,29 @@ def epoch_millis_2026(rng: random.Random) -> str:
     return str(rng.randint(start, end - 1))
 
 
+def impossible_date_row(rng: random.Random) -> str:
+    """RRN-shaped digits whose date does not exist: 30/31 February, the 31st of a
+    30-day month, or 29 February in a common year (century taken from the 7th digit).
+
+    A detector that validates month and day separately accepts every one of these.
+    """
+    combos = [(2, 30), (2, 31), (4, 31), (6, 31), (9, 31), (11, 31)]
+    g = rng.choice("1234")
+    century = 1900 if g in "12" else 2000
+    if rng.random() < 0.3:
+        while True:
+            y = rng.randint(0, 99)
+            yr = century + y
+            if not (yr % 4 == 0 and (yr % 100 != 0 or yr % 400 == 0)):
+                break
+        m, d = 2, 29
+    else:
+        m, d = rng.choice(combos)
+        y = rng.randint(0, 99)
+    tail = "".join(rng.choice("0123456789") for _ in range(6))
+    return f"{y:02d}{m:02d}{d:02d}-{g}{tail}"
+
+
 def numeric_table_row(rng: random.Random) -> str:
     """A 6-digit + 7-digit pair the way it shows up in log tables (ID, counter)."""
     return f"{rng.randint(100000, 999999)} {rng.randint(1000000, 9999999)}"
@@ -53,6 +76,7 @@ RRN_NEGATIVE_GENERATORS = {
     "random_13_digits": random_13_digits,
     "epoch_millis_2026": epoch_millis_2026,
     "numeric_table_row": numeric_table_row,
+    "impossible_date_row": impossible_date_row,
 }
 
 # ----------------------------- card positives/negatives ----------------------

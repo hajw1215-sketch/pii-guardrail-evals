@@ -6,13 +6,15 @@
       "fp_random_13_digits": 39.77,
       "fp_epoch_millis_2026": 39.67,
       "fp_numeric_table_row": 44.55,
+      "fp_impossible_date_row": 100.0,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 100.0
     },
     "rrn_v2": {
-      "fp_random_13_digits": 1.57,
+      "fp_random_13_digits": 1.55,
       "fp_epoch_millis_2026": 0.0,
-      "fp_numeric_table_row": 1.7,
+      "fp_numeric_table_row": 1.69,
+      "fp_impossible_date_row": 0.0,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 100.0
     },
@@ -20,6 +22,7 @@
       "fp_random_13_digits": 0.2,
       "fp_epoch_millis_2026": 0.0,
       "fp_numeric_table_row": 0.2,
+      "fp_impossible_date_row": 0.0,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 9.71
     }

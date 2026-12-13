@@ -12,6 +12,36 @@ def test_rrn_v2_rejects_impossible_dates():
     assert rrn_v2("990101-1234567")
 
 
+def test_rrn_v2_rejects_day_31_in_short_months():
+    """Checking month and day separately lets 31 February through. It must not."""
+    for mm in ("02", "04", "06", "09", "11"):
+        assert rrn_v1(f"90{mm}31-1234567"), mm      # shape is fine
+        assert not rrn_v2(f"90{mm}31-1234567"), mm  # the date is not
+    for mm in ("01", "03", "05", "07", "08", "10", "12"):
+        assert rrn_v2(f"90{mm}31-1234567"), mm      # these months do have a 31st
+
+
+def test_rrn_v2_handles_leap_years():
+    assert not rrn_v2("910229-1234567")   # 1991 is not a leap year
+    assert rrn_v2("920229-1234567")       # 1992 is
+
+
+def test_rrn_v2_takes_the_century_from_the_7th_digit():
+    """The year is two digits, so the century decides whether 29 February exists.
+    1900 was not a leap year; 2000 was."""
+    assert not rrn_v2("000229-1234567")   # 1900-02-29 does not exist
+    assert not rrn_v2("000229-2234567")
+    assert rrn_v2("000229-3234567")       # 2000-02-29 does
+    assert rrn_v2("000229-4234567")
+
+
+def test_rrn_v2_keeps_full_recall_on_synthetic_positives():
+    """Tightening the date check must not start missing real numbers."""
+    for post in (False, True):
+        xs = [synth.rrn_positive(rng, post) for _ in range(300)]
+        assert all(rrn_v2(x) for x in xs)
+
+
 def test_rrn_v3_recall_collapses_on_post_2020_issues():
     post = [synth.rrn_positive(rng, True) for _ in range(500)]
     pre = [synth.rrn_positive(rng, False) for _ in range(500)]

@@ -22,9 +22,36 @@ from typing import Callable, Iterable
 _RRN_V1 = re.compile(r"(?<!\d)(\d{6})[- ]?([1-4]\d{6})(?!\d)")
 
 
-def _valid_birth(yymmdd: str) -> bool:
-    mm, dd = int(yymmdd[2:4]), int(yymmdd[4:6])
-    return 1 <= mm <= 12 and 1 <= dd <= 31
+_DAYS_IN_MONTH = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+def _is_leap(year: int) -> bool:
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def _valid_birth(yymmdd: str, sex: str) -> bool:
+    """Is this an actual calendar date?
+
+    Checking month and day separately (``1 <= dd <= 31``) lets 31 February and
+    31 April through. Month lengths, leap years and the century all matter.
+
+    The year is only two digits, so the century has to come from the 7th digit:
+    1,2 -> 1900s, 3,4 -> 2000s. 1900 was not a leap year and 2000 was, so
+    ``000229-1xxxxxx`` is not a date while ``000229-3xxxxxx`` is.
+    """
+    yy, mm, dd = int(yymmdd[0:2]), int(yymmdd[2:4]), int(yymmdd[4:6])
+    if not 1 <= mm <= 12 or dd < 1:
+        return False
+    if sex in ("1", "2"):
+        century = 1900
+    elif sex in ("3", "4"):
+        century = 2000
+    else:
+        return False
+    limit = _DAYS_IN_MONTH[mm - 1]
+    if mm == 2 and _is_leap(century + yy):
+        limit = 29
+    return dd <= limit
 
 
 def _rrn_checkdigit_ok(digits13: str) -> bool:
@@ -39,8 +66,9 @@ def rrn_v1(text: str) -> list[str]:
 
 
 def rrn_v2(text: str) -> list[str]:
-    """v1 + birth-date validity (month 01-12, day 01-31)."""
-    return [m.group(0) for m in _RRN_V1.finditer(text) if _valid_birth(m.group(1))]
+    """v1 + birth-date validity: month lengths, leap years, century from the 7th digit."""
+    return [m.group(0) for m in _RRN_V1.finditer(text)
+            if _valid_birth(m.group(1), m.group(2)[0])]
 
 
 def rrn_v3(text: str) -> list[str]:
@@ -48,7 +76,7 @@ def rrn_v3(text: str) -> list[str]:
     meaningless for numbers issued after 2020-10-13 (randomised tail)."""
     out = []
     for m in _RRN_V1.finditer(text):
-        if not _valid_birth(m.group(1)):
+        if not _valid_birth(m.group(1), m.group(2)[0]):
             continue
         if _rrn_checkdigit_ok(m.group(1) + m.group(2)):
             out.append(m.group(0))

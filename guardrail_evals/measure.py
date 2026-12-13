@@ -60,7 +60,7 @@ def main() -> None:
     a = ap.parse_args()
     res = run(a.n, a.seed)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    Path(a.out).write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
