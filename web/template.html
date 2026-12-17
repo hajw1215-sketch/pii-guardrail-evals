@@ -56,6 +56,24 @@
     <div id="counts" class="line"></div></div>
     <div id="charts" class="pair"></div>
     <p id="decision"></p>
+    <section id="ticketDone" hidden>
+      <div class="flex">
+        <strong data-ko="티켓 8건 모두 정답 · 오탐 3건 해결">8/8 correct · 3 false alarms fixed</strong>
+        <button id="tryOwn" data-ko="가상 사례로 직접 시험하기">Try a made-up case</button>
+      </div>
+      <details>
+        <summary data-ko="Python 3.10 이상에서 같은 티켓 8건 실행하기">Run these eight cases with Python 3.10+</summary>
+        <p data-ko="Git이 설치된 환경에서 새 폴더를 열고 실행하세요. 통과하면 새 오류가 0건입니다.">Run in a fresh directory with Git installed. Expect PASS and zero new errors.</p>
+        <pre id="recipe">git clone https://github.com/hajw1215-sketch/pii-guardrail-evals.git
+cd pii-guardrail-evals
+python -m guardrail_evals diff --before examples.rules:old --after examples.rules:fixed --cases examples/tickets.jsonl --strict</pre>
+        <div class="line"><button id="copyRecipe" data-ko="명령 복사">Copy commands</button><span id="copyState" role="status"></span></div>
+      </details>
+      <div class="line">
+        <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="직접 만든 규칙도 써 보셨나요? ↗">Did you try your own rule? ↗</a>
+        <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals" target="_blank" rel="noopener noreferrer" data-ko="☆ GitHub에서 스타로 저장하기 ↗">☆ Star RedactDiff on GitHub ↗</a>
+      </div>
+    </section>
     <div id="nextStep" class="flex" hidden>
       <span data-ko="같은 비교를 Python에서도 실행해 보세요.">Try the same check in Python.</span>
       <div class="line">

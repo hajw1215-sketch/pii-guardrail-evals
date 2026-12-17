@@ -10,6 +10,11 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .brand svg{width:32px;height:32px}
 #nextStep{margin-top:13px;background:#eef8ef;padding:12px 14px;border-radius:9px;font-size:13px}
 #nextStep a{color:#075844}
+#ticketDone{margin-top:14px;padding:14px 16px;background:#eff9ef;border:1px solid #c6e5d2;border-radius:10px}
+#ticketDone a,#ticketDone strong{color:#075844}
+#ticketDone details{margin:12px 0;padding:10px 0;border-block:1px solid #c6e5d2}
+#ticketDone .line{justify-content:space-between}
+#recipe{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.6;color:#f8fff7;background:#103f36;padding:12px;border-radius:8px;user-select:all}
 .version,.tag{font-size:12px;color:var(--muted);background:var(--quiet);padding:3px 8px;border-radius:6px;font-weight:500}
 .version,code,.pattern,#before,#after,textarea{font-family:Consolas,"SFMono-Regular",monospace}
 nav{margin-left:30px;gap:24px}

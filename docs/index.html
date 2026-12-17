@@ -26,6 +26,11 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .brand svg{width:32px;height:32px}
 #nextStep{margin-top:13px;background:#eef8ef;padding:12px 14px;border-radius:9px;font-size:13px}
 #nextStep a{color:#075844}
+#ticketDone{margin-top:14px;padding:14px 16px;background:#eff9ef;border:1px solid #c6e5d2;border-radius:10px}
+#ticketDone a,#ticketDone strong{color:#075844}
+#ticketDone details{margin:12px 0;padding:10px 0;border-block:1px solid #c6e5d2}
+#ticketDone .line{justify-content:space-between}
+#recipe{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.6;color:#f8fff7;background:#103f36;padding:12px;border-radius:8px;user-select:all}
 .version,.tag{font-size:12px;color:var(--muted);background:var(--quiet);padding:3px 8px;border-radius:6px;font-weight:500}
 .version,code,.pattern,#before,#after,textarea{font-family:Consolas,"SFMono-Regular",monospace}
 nav{margin-left:30px;gap:24px}
@@ -195,6 +200,24 @@ h1{font-size:24px}
     <div id="counts" class="line"></div></div>
     <div id="charts" class="pair"></div>
     <p id="decision"></p>
+    <section id="ticketDone" hidden>
+      <div class="flex">
+        <strong data-ko="티켓 8건 모두 정답 · 오탐 3건 해결">8/8 correct · 3 false alarms fixed</strong>
+        <button id="tryOwn" data-ko="가상 사례로 직접 시험하기">Try a made-up case</button>
+      </div>
+      <details>
+        <summary data-ko="Python 3.10 이상에서 같은 티켓 8건 실행하기">Run these eight cases with Python 3.10+</summary>
+        <p data-ko="Git이 설치된 환경에서 새 폴더를 열고 실행하세요. 통과하면 새 오류가 0건입니다.">Run in a fresh directory with Git installed. Expect PASS and zero new errors.</p>
+        <pre id="recipe">git clone https://github.com/hajw1215-sketch/pii-guardrail-evals.git
+cd pii-guardrail-evals
+python -m guardrail_evals diff --before examples.rules:old --after examples.rules:fixed --cases examples/tickets.jsonl --strict</pre>
+        <div class="line"><button id="copyRecipe" data-ko="명령 복사">Copy commands</button><span id="copyState" role="status"></span></div>
+      </details>
+      <div class="line">
+        <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="직접 만든 규칙도 써 보셨나요? ↗">Did you try your own rule? ↗</a>
+        <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals" target="_blank" rel="noopener noreferrer" data-ko="☆ GitHub에서 스타로 저장하기 ↗">☆ Star RedactDiff on GitHub ↗</a>
+      </div>
+    </section>
     <div id="nextStep" class="flex" hidden>
       <span data-ko="같은 비교를 Python에서도 실행해 보세요.">Try the same check in Python.</span>
       <div class="line">
@@ -323,6 +346,17 @@ const samples = [
   }
 ];
 
+const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
+
+// The Python recipe is for the published fixture only. Never substitute user input.
+function isTicketWalkthrough(rows, before, after) {
+  const ticket = samples[0];
+  return before === ticket.rules[0] && after === fixedTicketRule &&
+    rows.length === ticket.rows.length && rows.every((row,i) =>
+      row.id === 'case-'+(i+1) && row.group === ticket.group &&
+      row.text === ticket.rows[i][0] && row.expected === ticket.rows[i][1]);
+}
+
 function parseCases(source) {
   const cases = [], seen = new Set();
   const label = value => typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,80}$/u.test(value);
@@ -403,6 +437,8 @@ function stop() {
 }
 function invalidate() {
   stop();
+  $('ticketDone').hidden = $('nextStep').hidden = true;
+  $('copyState').textContent = '';
   result = null;
   $('export').disabled = true;
   $('error').hidden = true;
@@ -494,7 +530,10 @@ function display(data) {
   $('export').disabled = false;
   $('status').className = fail?'fail':'pass';
   $('status').textContent = fail?t('FAIL','실패'):t('PASS','통과');
-  $('nextStep').hidden = archived || !dirty;
+  const solved = !archived && !fail && sample === 0 &&
+    isTicketWalkthrough(cases, $('before').value, $('after').value);
+  $('ticketDone').hidden = !solved;
+  $('nextStep').hidden = archived || !dirty || solved;
   $('charts').replaceChildren(chart(totals.false_positives,false),chart(totals.recall,true));
   $('counts').replaceChildren(...['new','fixed','persistent'].map(k=>node('span',
     (k==='new'?t('New errors','새 오류'):label(k))+' '+n(report[k].count))));
@@ -517,7 +556,9 @@ function display(data) {
   if (!archived && sample===0 && !dirty) {
     const fix = node('button',t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
     fix.onclick=()=>{
-      $('after').value=String.raw`\bTKT[- ]\d{6}\b`;
+      $('after').value=fixedTicketRule;
+      filter='all'; selectedGroup=''; page=0;
+      invalidate(); renderCases();
       dirty=true;
       update(0);
     };
@@ -665,6 +706,15 @@ $('lang').onclick=()=>{ko=!ko;layout();};
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;update();});
 $('preset').onchange=()=>loadSample($('preset').selectedIndex);
 $('reset').onclick=()=>loadSample(sample);
+$('tryOwn').onclick=()=>$('add').click();
+$('copyRecipe').onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText($('recipe').textContent);
+    $('copyState').textContent=t('Copied','복사했습니다');
+  } catch {
+    $('copyState').textContent=t('Select and copy the commands above.','위 명령을 직접 선택해 복사하세요.');
+  }
+};
 for(const field of ruleFields) field.oninput=()=>{dirty=true;update();};
 $('strict').onchange=()=>{dirty=true;update(0);};
 $('group').onchange=()=>{selectedGroup=$('group').value;page=0;renderCases();};

@@ -50,6 +50,8 @@ The playground uses JavaScript regexes. Confirm behavior with the Python functio
 
 [Tell us where you got stuck](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3). A short note about your first run or a made-up edge case helps. Keep real logs, credentials, and personal information out of public issues.
 
+Want to contribute? Browse [good first issues](https://github.com/hajw1215-sketch/pii-guardrail-evals/labels/good%20first%20issue) for small Python and JavaScript tasks. Questions in English or Korean are welcome.
+
 ### More in this repository
 
 - [LiteLLM integration and known gaps](GUARDRAIL.md) · request, response and streaming hooks, credential blocking and test setup.

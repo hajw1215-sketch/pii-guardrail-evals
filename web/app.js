@@ -32,6 +32,8 @@ function stop() {
 }
 function invalidate() {
   stop();
+  $('ticketDone').hidden = $('nextStep').hidden = true;
+  $('copyState').textContent = '';
   result = null;
   $('export').disabled = true;
   $('error').hidden = true;
@@ -123,7 +125,10 @@ function display(data) {
   $('export').disabled = false;
   $('status').className = fail?'fail':'pass';
   $('status').textContent = fail?t('FAIL','실패'):t('PASS','통과');
-  $('nextStep').hidden = archived || !dirty;
+  const solved = !archived && !fail && sample === 0 &&
+    isTicketWalkthrough(cases, $('before').value, $('after').value);
+  $('ticketDone').hidden = !solved;
+  $('nextStep').hidden = archived || !dirty || solved;
   $('charts').replaceChildren(chart(totals.false_positives,false),chart(totals.recall,true));
   $('counts').replaceChildren(...['new','fixed','persistent'].map(k=>node('span',
     (k==='new'?t('New errors','새 오류'):label(k))+' '+n(report[k].count))));
@@ -146,7 +151,9 @@ function display(data) {
   if (!archived && sample===0 && !dirty) {
     const fix = node('button',t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
     fix.onclick=()=>{
-      $('after').value=String.raw`\bTKT[- ]\d{6}\b`;
+      $('after').value=fixedTicketRule;
+      filter='all'; selectedGroup=''; page=0;
+      invalidate(); renderCases();
       dirty=true;
       update(0);
     };
@@ -294,6 +301,15 @@ $('lang').onclick=()=>{ko=!ko;layout();};
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;update();});
 $('preset').onchange=()=>loadSample($('preset').selectedIndex);
 $('reset').onclick=()=>loadSample(sample);
+$('tryOwn').onclick=()=>$('add').click();
+$('copyRecipe').onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText($('recipe').textContent);
+    $('copyState').textContent=t('Copied','복사했습니다');
+  } catch {
+    $('copyState').textContent=t('Select and copy the commands above.','위 명령을 직접 선택해 복사하세요.');
+  }
+};
 for(const field of ruleFields) field.oninput=()=>{dirty=true;update();};
 $('strict').onchange=()=>{dirty=true;update(0);};
 $('group').onchange=()=>{selectedGroup=$('group').value;page=0;renderCases();};

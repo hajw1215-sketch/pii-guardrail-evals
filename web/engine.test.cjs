@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const read = file => readFileSync(join(__dirname, file), 'utf8');
 const api = runInNewContext(read('engine.js')+'\n'+read('data.js')+
-  '\n;({evaluateRules, parseCases, markdown, samples})', {self:{}});
+  '\n;({evaluateRules, parseCases, markdown, samples, isTicketWalkthrough, fixedTicketRule})', {self:{}});
 const example = api.parseCases(read('../examples/cases.jsonl'));
 const ticket = api.samples[0];
 const run = (cases, rules=ticket.rules, strict=false) =>
@@ -17,6 +17,20 @@ test('the README and playground use the same eight ticket decisions', ()=>{
   assert.deepEqual(structuredClone(rows), Array.from(ticket.rows,([text,expected],i)=>({
     id:'case-'+(i+1), group:ticket.group, text, expected
   })));
+});
+
+test('only the exact eight-case fix offers the matching Python recipe', ()=>{
+  const rows=api.parseCases(read('../examples/tickets.jsonl'));
+  const matches=(cases)=>api.isTicketWalkthrough(cases,ticket.rules[0],api.fixedTicketRule);
+  assert.equal(matches(rows),true);
+  assert.equal(api.isTicketWalkthrough(rows,...ticket.rules),false);
+  assert.equal(api.isTicketWalkthrough(rows,'custom',api.fixedTicketRule),false);
+  assert.equal(matches(rows.slice(1)),false);
+  for(const key of ['text','id','group','expected']) {
+    const edited=structuredClone(rows);
+    edited[0][key]=key==='expected'?false:'other';
+    assert.equal(matches(edited),false);
+  }
 });
 
 test('full ticket report agrees with the published Python example', ()=>{

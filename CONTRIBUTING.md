@@ -2,6 +2,8 @@
 
 **[Tell us about your first run](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3)** · [한국어 안내](#한국어-안내)
 
+Start with an [open beginner task](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). Each task lists a small change and how to check it. Ask setup questions on the issue in English or Korean. In your PR, link the issue and include the command you ran and the result.
+
 The easiest first contribution is a small example that shows a detector making the wrong decision. Use the [synthetic case form](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/new?template=case.yml) or open a pull request.
 
 1. Invent one input with a clear expected decision. Pick an opaque ID and a descriptive group. A counterexample is especially useful, such as a date that resembles a ticket.

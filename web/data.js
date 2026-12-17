@@ -29,6 +29,17 @@ const samples = [
   }
 ];
 
+const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
+
+// The Python recipe is for the published fixture only. Never substitute user input.
+function isTicketWalkthrough(rows, before, after) {
+  const ticket = samples[0];
+  return before === ticket.rules[0] && after === fixedTicketRule &&
+    rows.length === ticket.rows.length && rows.every((row,i) =>
+      row.id === 'case-'+(i+1) && row.group === ticket.group &&
+      row.text === ticket.rows[i][0] && row.expected === ticket.rows[i][1]);
+}
+
 function parseCases(source) {
   const cases = [], seen = new Set();
   const label = value => typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,80}$/u.test(value);
