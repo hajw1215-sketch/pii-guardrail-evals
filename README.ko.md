@@ -9,6 +9,8 @@
 
 [브라우저 데모](https://hajw1215-sketch.github.io/pii-guardrail-evals/) · [한국어 사용법](REDACTDIFF.ko.md) · [GitHub Actions 예제](.github/workflows/redactdiff.yml)
 
+**v0.4.0 규칙 실험실**에서 정규식과 예문을 직접 바꿔 보세요. 첫 예제에서는 오탐 세 건을 고치면서 공백이 있는 티켓 한 건을 놓칩니다. **TKT 뒤 공백도 허용하기**를 누르면 미탐이 사라집니다. JSON과 Markdown으로 결과를 저장하거나 Python에서 Presidio 예제를 실행할 수 있습니다.
+
 ```bash
 python -m guardrail_evals diff --demo card
 ```

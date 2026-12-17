@@ -23,9 +23,32 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q
+      - name: Check browser rules and generated offline page
+        if: matrix.python == '3.14'
+        run: |
+          node --test web/engine.test.cjs
+          python -m examples.build_demo
+          git diff --exit-code -- docs/index.html
       - name: Compare example ticket detectors
         if: matrix.python == '3.14'
         run: |
           python -m guardrail_evals diff \
             --before examples.rules:old --after examples.rules:new \
             --cases examples/cases.jsonl --strict --format markdown >> "$GITHUB_STEP_SUMMARY"
+
+  presidio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[presidio]"
+      - name: Verify the optional pattern recognizer
+        run: |
+          python -m guardrail_evals diff --before examples.rules:old \
+            --after examples.presidio_rules:candidate --cases examples/cases.jsonl \
+            --strict --format json > "$RUNNER_TEMP/report.json"
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['fixed']['count']==2 and r['persistent']['count']==0" "$RUNNER_TEMP/report.json"

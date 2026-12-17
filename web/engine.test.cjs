@@ -1,0 +1,59 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
+
+const read = file => readFileSync(join(__dirname, file), 'utf8');
+const api = runInNewContext(read('engine.js')+'\n'+read('data.js')+
+  '\n;({evaluateRules, parseCases, markdown, samples})', {self:{}});
+const example = api.parseCases(read('../examples/cases.jsonl'));
+const ticket = api.samples[0];
+const run = (cases, rules=ticket.rules, strict=false) =>
+  api.evaluateRules({cases,rules,strict});
+
+test('full ticket report agrees with the published Python example', ()=>{
+  const reports = JSON.parse(read('../docs/index.html')
+    .split('<script id="reports" type="application/json">')[1].split('</script>')[0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run(example).report)), reports[2]);
+});
+test('the interactive sample fixes three rows, misses one and supports the suggested fix', ()=>{
+  const cases=ticket.rows.map(([text,expected],id)=>({id,group:'tickets',text,expected}));
+  const {report} = run(cases);
+  assert.equal(report.fixed.count,3);
+  assert.equal(report.new.count,1);
+  assert.equal(report.status,'FAIL');
+  assert.equal(run(cases,[ticket.rules[0],String.raw`\bTKT[- ]\d{6}\b`]).report.status,'PASS');
+});
+test('one group cannot cancel a regression elsewhere', ()=>{
+  const cases=['a','b'].map(text=>({id:text,group:text,text,expected:false}));
+  assert.equal(run(cases,['a','b']).report.status,'FAIL');
+  cases[0].group='b';
+  assert.equal(run(cases,['a','b']).report.status,'PASS');
+  assert.equal(run(cases,['a','b'],true).report.status,'FAIL');
+});
+test('counts preserve one-sided groups and persistent errors', ()=>{
+  const {report}=run([{id:'row',group:'__proto__',text:'x',expected:true}]);
+  assert.equal(report.groups.__proto__.false_positives.total,0);
+  assert.equal(report.persistent.count,1);
+  assert.match(api.markdown(report),/N\/A/);
+});
+test('invalid and blank expressions are reported without echoing the rule', ()=>{
+  for (const bad of ['','[hidden','x'.repeat(513)]) {
+    const result=run(example,['a',bad]);
+    assert.equal(result.side,1);
+    assert.ok(result.error);
+    assert.doesNotMatch(JSON.stringify(result),/hidden/);
+  }
+});
+test('reject malformed JSONL, repeated IDs, duplicate fields and oversized inputs', ()=>{
+  const row=JSON.stringify(example[0]);
+  for(const raw of ['', 'null','bad',row+'\n'+row,row.replace('{','{"id":"extra",'),
+    row.replace('true','1'),row.replace('support','a|b'),row.replace('Please','x'.repeat(4100)),
+    'x'.repeat(1000001)]) assert.throws(()=>api.parseCases(raw));
+  assert.equal(api.parseCases(row.replace('support','지원'))[0].group,'지원');
+});
+test('JSON and Markdown exports omit raw inputs and patterns', ()=>{
+  const {report}=run([{id:'case',group:'tickets',text:'private-input',expected:false}],['other','private']);
+  assert.doesNotMatch(JSON.stringify(report)+api.markdown(report),/private|other/);
+});

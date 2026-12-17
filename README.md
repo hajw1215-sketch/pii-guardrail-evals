@@ -6,7 +6,9 @@
 
 Would your card detector mask `2023 2024 2025 2026`? Compare two Python PII detectors on the same labeled cases and see which rows a change breaks.
 
-[Try the live demo](https://hajw1215-sketch.github.io/pii-guardrail-evals/) · [Compare your own rules](REDACTDIFF.md) · [GitHub Actions example](.github/workflows/redactdiff.yml)
+[Open the playground](https://hajw1215-sketch.github.io/pii-guardrail-evals/) · [Compare your own rules](REDACTDIFF.md) · [GitHub Actions example](.github/workflows/redactdiff.yml)
+
+**New in v0.4.0** · Edit regexes and test cases in your browser. The ticket example fixes three false positives but misses a ticket containing a space. Click **Accept spaces after TKT** to fix it. Export JSON or Markdown, or try the [optional Presidio example](REDACTDIFF.md#try-microsoft-presidio).
 
 ```bash
 python -m guardrail_evals diff --demo card
@@ -15,7 +17,7 @@ python -m guardrail_evals diff --demo card
 Run from a checkout with Python 3.10+ and the standard library. Try `--demo rrn` to see an intentional failure when a stricter rule misses 18,057 synthetic IDs.
 
 <details>
-<summary>Watch the 15-second walkthrough</summary>
+<summary>Watch the original benchmark reports in 15 seconds</summary>
 
 ![Card, Korean ID and custom ticket comparisons](docs/demo.gif)
 

@@ -9,7 +9,25 @@ RedactDiff runs two Python detectors against the same labeled examples and repor
 
 [한국어 가이드](REDACTDIFF.ko.md) · [Original experiments](BENCHMARKS.md) · [Example workflow](.github/workflows/redactdiff.yml)
 
-![Three RedactDiff reports showing card false positives, missed Korean IDs and a custom ticket rule](docs/demo.gif)
+## Try the browser playground
+
+Open the [playground](https://hajw1215-sketch.github.io/pii-guardrail-evals/) or download [the standalone page](docs/index.html) for offline use. Edit either rule, change the test inputs, or tick **Expected** for a row that should match. Each edit updates both false positives and missed matches. Filter the table to **New errors** to see why the ticket example fails. Click **Accept spaces after TKT** to recover the missed case.
+
+- The browser runs case-sensitive JavaScript regular expressions with the Unicode flag. Enter the pattern without slashes. JavaScript and Python differ on some patterns and character classes. Recheck your actual Python detector in CI.
+- **Import JSONL** accepts the four fields below. It replaces the current cases and preserves the rules. Use up to 1,000 rows, 1 MB, 4,096 UTF-16 units per input and 512 per rule. Evaluation stops after 1.5 seconds. Simplify slow patterns or reduce the sample size.
+- The charts aggregate the loaded cases. Table filters only change the visible rows. The verdict checks each group. The **Benchmarks** tab displays saved Python results and charts for selected groups.
+- **Export report** saves counts and non-identifying labels as JSON or Markdown. Live reports include every affected ID. Benchmark reports retain up to five per category. Text and rules stay out of the reports. The page processes examples locally and clears edits on reload.
+
+## Try Microsoft Presidio
+
+From the checkout in a Python 3.11 environment, try the [optional adapter](examples/presidio_rules.py) using a [Presidio PatternRecognizer](https://microsoft.github.io/presidio/analyzer/) without an NLP model.
+
+```bash
+python -m pip install -e ".[presidio]"
+python -m guardrail_evals diff --before examples.rules:old --after examples.presidio_rules:candidate --cases examples/cases.jsonl --strict
+```
+
+This Python-only example fixes two false positives on five synthetic ticket cases. It tests the custom pattern, without running Presidio's full NLP pipeline.
 
 ## Try it in a terminal
 
@@ -83,7 +101,10 @@ Reports omit the input text. Errors can include a case ID. Only load trusted det
 python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m examples.build_demo
+node --test web/engine.test.cjs
 ```
+
+Edit the sources in `web/` and regenerate `docs/index.html` with the build command above. Node.js 20+ is only needed to run the JavaScript tests.
 
 To contribute a regression case, include a made-up example, its expected decision and a short explanation. Please leave production logs and personal data out of issues and pull requests.
 
