@@ -12,6 +12,10 @@ __pycache__/
 venv/
 .venv/
 *.egg-info/
+build/
+dist/
+.ruff_cache/
+*.local.jsonl
 
 # 벤치마크·평가 실행 산출물
 bench/f_*.json

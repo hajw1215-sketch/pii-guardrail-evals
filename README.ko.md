@@ -1,6 +1,21 @@
-# llm-guardrail
+# RedactDiff · llm-guardrail
 
 *[English README](README.md)*
+
+## RedactDiff
+
+연도 네 개를 나열한 `2023 2024 2025 2026`을 카드번호로 잘못 가릴 수 있습니다.
+두 Python 탐지 함수에 같은 합성 데이터를 넣어 새로 놓친 개인정보와 오탐을 확인하세요.
+
+[브라우저 데모](https://hajw1215-sketch.github.io/pii-guardrail-evals/) · [한국어 사용법](REDACTDIFF.ko.md) · [GitHub Actions 예제](.github/workflows/redactdiff.yml)
+
+```bash
+python -m guardrail_evals diff --demo card
+```
+
+Python 3.10 이상에서 추가 설치 없이 실행할 수 있습니다. `--demo rrn`은 새로 발생한 미탐을 찾아 의도적으로 종료 코드 1을 반환합니다.
+
+## LiteLLM 가드레일과 측정 결과
 
 사내 LLM 게이트웨이 앞단에서 도는 **한국어 PII 마스킹 · 인증정보 차단 가드레일**과,
 그 가드레일이 왜 지금 모양인지를 정한 **측정값**입니다.
@@ -27,8 +42,8 @@
 | 정규식 대신 LLM 판정기 | 수치 테이블 행에 오탐 **87.3%** | 인라인은 정규식, LLM 은 야간 감사 |
 
 ```bash
-pip install -e .                                       # 평가 쪽만. litellm 불필요
-python -m pytest -q                                    # 78건 (가드레일 56 + 평가 22)
+python -m pip install -e ".[dev]"                                       # 평가 쪽만. litellm 불필요
+python -m pytest -q                                    # 115건 (가드레일 56 + 평가 22 + RedactDiff 37)
 python tests/run_local.py                              # 가드레일 56건, 독립 러너
 python -m guardrail_evals.measure --n 20000 --seed 1   # results/measure.json 을 바이트 단위로 재생성
 python -m guardrail_evals.mutate                       # 시험이 양방향 실패를 잡는지 증명

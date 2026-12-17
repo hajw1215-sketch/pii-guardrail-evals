@@ -1,6 +1,27 @@
-# llm-guardrail
+# RedactDiff · llm-guardrail
 
 *[한국어 README](README.ko.md)*
+
+## RedactDiff
+
+Would your card detector mask `2023 2024 2025 2026`? Compare two Python PII detectors on the same labeled cases and see which rows a change breaks.
+
+[Try the live demo](https://hajw1215-sketch.github.io/pii-guardrail-evals/) · [Compare your own rules](REDACTDIFF.md) · [GitHub Actions example](.github/workflows/redactdiff.yml)
+
+```bash
+python -m guardrail_evals diff --demo card
+```
+
+Run from a checkout with Python 3.10+ and the standard library. Try `--demo rrn` to see an intentional failure when a stricter rule misses 18,057 synthetic IDs.
+
+<details>
+<summary>Watch the 15-second walkthrough</summary>
+
+![Card, Korean ID and custom ticket comparisons](docs/demo.gif)
+
+</details>
+
+## LiteLLM guardrail and measurements
 
 An inline PII / secret-blocking guardrail that runs in front of an internal LLM
 gateway, together with the measurements that decided how it behaves.
@@ -27,8 +48,8 @@ measured instead of argued about.
 | A zero-shot LLM grader instead of regex | **87.3 %** false positives on numeric table rows | regex inline, LLM as nightly audit |
 
 ```
-pip install -e .                                       # evals only; no litellm needed
-python -m pytest -q                                    # 78 tests (56 guardrail + 22 evals)
+python -m pip install -e ".[dev]"                                       # evals only; no litellm needed
+python -m pytest -q                                    # 115 tests (56 guardrail + 22 evals + 37 RedactDiff)
 python tests/run_local.py                              # the 56 guardrail tests, standalone runner
 python -m guardrail_evals.measure --n 20000 --seed 1   # regenerates results/measure.json byte-for-byte
 python -m guardrail_evals.mutate                       # proves the tests catch both failure directions
