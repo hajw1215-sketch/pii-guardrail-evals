@@ -1,114 +1,709 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RedactDiff · Compare PII detectors</title>
-<meta name="description" content="Explore three PII detector comparisons, inspect false positives and recall, and try RedactDiff with your own Python rules.">
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#182932;background:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
-main{max-width:980px;padding:32px 34px;margin:auto}
-header,nav,.title,.metric,.results,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{font-size:22px;font-weight:740;letter-spacing:-.8px}
-header small{font:13px monospace;letter-spacing:0;color:#586969;margin-left:auto}
-a{color:#086650;text-underline-offset:3px;font-weight:600}
-nav{margin:23px 0 18px;gap:8px}
-button{font:inherit;cursor:pointer;font-size:14px;font-weight:550;border:1px solid #cfd9d6;padding:8px 16px;border-radius:22px;background:white;color:#284039}
-button[aria-pressed=true]{background:#163b36;color:#fff;border-color:#163b36}
-button:hover{border-color:#0d856c}
-article{background:#fff;border:1px solid #d5dfdc;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #153e3406}
-section{padding:24px 28px}
-.title{justify-content:space-between}
-h1{font-size:clamp(20px,3vw,25px);line-height:1.25;letter-spacing:-.7px;margin:0}
-#verdict{border-radius:6px;padding:5px 12px;letter-spacing:1px;background:#ddf6ec;color:#006249;font-size:14px}
-#verdict.fail{background:#ffe6e6;color:#ae2538}
-p{margin:8px 0 0;color:#53656c}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
-label,summary{font-size:14px;font-weight:600}
-.metric{font-size:24px;color:#68787d;font-variant-numeric:tabular-nums;letter-spacing:-1px;gap:12px;margin:2px 0}
-.metric b{font-size:32px;color:#183835}
-.metric .bad,.bad{color:#bc3042}
-.metric .better{color:#00775c}
-small{color:#5a6c72;font-size:13px}
-.results{background:#f8faf9;padding:16px 28px;gap:16px 32px;border-top:1px solid #dfe7e4}
-.results span{font-size:14px}
-.results b{font-variant-numeric:tabular-nums;margin-right:4px}
-details{padding:14px 28px;border-top:1px solid #dfe7e4}
-summary{cursor:pointer;color:#225d53}
-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums;margin:16px 0}
-td,th{border-bottom:1px solid #e3e7e5;padding:7px 0;overflow-wrap:anywhere}
-details p{overflow-wrap:anywhere;font-size:13px}
-footer{justify-content:space-between;margin:16px 1px;color:#586967;font-size:13px}
-code{font-family:Consolas,monospace;overflow-wrap:anywhere}
-@media(max-width:690px){main{padding:18px 12px}.two{grid-template-columns:1fr;gap:14px}section,details,.results{padding:16px}button{padding:8px 11px}header small{margin-left:0}table{table-layout:fixed}td,th{padding-right:5px}}
-</style>
-<main>
-<header><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#086650"/><path d="M6 9h10M6 14h5M6 19h6M19 13v8M15 17h8" stroke="white" stroke-width="2.3" stroke-linecap="round"/></svg>RedactDiff <small>PII detector comparison</small></header>
-<nav aria-label="Example reports"><button aria-pressed="true">Card numbers</button><button aria-pressed="false">Korean IDs</button><button aria-pressed="false">Custom rules</button></nav>
-<article aria-live="polite">
-<section>
-<div class="title"><h1 id="heading"></h1><strong id="verdict"></strong></div>
-<p id="caption"></p>
-<div class="two" id="metrics"></div>
-</section>
-<div class="results" id="counts"></div>
-<details><summary>Group results and example IDs</summary>
-<table><thead><tr><th>Group</th><th>False positive rate</th><th>Recall</th></tr></thead><tbody></tbody></table>
-<div id="ids"></div></details>
-</article>
-<footer><code id="command"></code><span id="sample"></span></footer>
-<noscript>Enable JavaScript to compare the embedded synthetic results.</noscript>
-<footer><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">View on GitHub</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Compare your rules</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md" lang="ko">한국어 사용법</a></footer>
-</main>
-<script id="reports" type="application/json">[{"status":"PASS","fail_on":"worse group rates","total":100000,"groups":{"years_row":{"false_positives":{"total":20000,"before":20000,"after":0},"recall":{"total":0,"before":0,"after":0}},"ports_row":{"false_positives":{"total":20000,"before":9710,"after":190},"recall":{"total":0,"before":0,"after":0}},"amounts_row":{"false_positives":{"total":20000,"before":20000,"after":387},"recall":{"total":0,"before":0,"after":0}},"sixteen_digit_blob":{"false_positives":{"total":20000,"before":20000,"after":367},"recall":{"total":0,"before":0,"after":0}},"valid_cards":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}}},"new":{"count":0,"ids":[]},"fixed":{"count":68766,"ids":["years_row-00001","years_row-00002","years_row-00003","years_row-00004","years_row-00005"]},"persistent":{"count":944,"ids":["ports_row-00143","ports_row-00186","ports_row-00192","ports_row-00232","ports_row-00242"]}},{"status":"FAIL","fail_on":"worse group rates","total":120000,"groups":{"random_13_digits":{"false_positives":{"total":20000,"before":310,"after":40},"recall":{"total":0,"before":0,"after":0}},"epoch_millis_2026":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"numeric_table_row":{"false_positives":{"total":20000,"before":338,"after":41},"recall":{"total":0,"before":0,"after":0}},"impossible_date_row":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"issued_before_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}},"issued_after_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":1943}}},"new":{"count":18057,"ids":["issued_after_2020_10-00003","issued_after_2020_10-00004","issued_after_2020_10-00005","issued_after_2020_10-00006","issued_after_2020_10-00007"]},"fixed":{"count":567,"ids":["random_13_digits-00099","random_13_digits-00283","random_13_digits-00284","random_13_digits-00354","random_13_digits-00606"]},"persistent":{"count":81,"ids":["random_13_digits-00673","random_13_digits-00762","random_13_digits-00985","random_13_digits-01273","random_13_digits-01866"]}},{"status":"PASS","fail_on":"worse group rates","total":5,"groups":{"support":{"false_positives":{"total":3,"before":2,"after":0},"recall":{"total":2,"before":2,"after":2}}},"new":{"count":0,"ids":[]},"fixed":{"count":2,"ids":["date-01","price-01"]},"persistent":{"count":0,"ids":[]}}]</script>
-<script>
-const reports=JSON.parse(document.getElementById('reports').textContent);
-const views=[
-  ['Are four years a card number?', 'The new rule keeps “2023 2024 2025 2026” visible and still catches every card in the test set.', 'years_row','Rows of four years','valid_cards','Synthetic 16-digit cards','--demo card'],
-  ['A stricter rule misses 18,057 IDs', 'Adding a legacy check digit cuts false alarms, but misses most IDs with randomized tails.', 'random_13_digits','Random 13-digit strings','issued_after_2020_10','IDs with randomized tails','--demo rrn'],
-  ['Detect tickets without masking dates', 'Require a TKT- prefix to keep six-digit dates and prices visible.', 'support','Dates, prices and plain text','support','Ticket IDs','--before examples.rules:old --after examples.rules:new --cases examples/cases.jsonl']
-];
-const el=id=>document.getElementById(id);
-const pct=(m,side)=>(100*m[side]/m.total).toFixed(2)+'%';
-const rate=m=>m.total ? pct(m,'before')+' → '+pct(m,'after') : 'N/A';
-const num=n=>n.toLocaleString('en-US');
-function metric(title,m,label,sign){
-  const change=Math.sign(m.after-m.before)*sign;
-  const style=change===0?'':change>0?'better':'bad';
-  return '<div><label>'+title+'</label><div class="metric">'+pct(m,'before')+' → <b class="'+style+'">'+pct(m,'after')+'</b></div><small>'+label+' · '+num(m.total)+'</small></div>';
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>RedactDiff · Compare PII detection rules</title>
+<meta name="description" content="Edit two regex rules, test labeled examples locally and see what a detector change fixes or breaks.">
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#192f30;--muted:#55696c;--line:#dbe3e2;--accent:#08644f;--quiet:#f3f7f6;--red:#ac303c;--old:#8799af;--now:#118568}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:auto;padding:0 26px}
+.flex,.line,.top,.brand,.links,nav,button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flex{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:730;gap:9px}
+.version,.tag{font-size:12px;color:var(--muted);background:var(--quiet);padding:3px 8px;border-radius:6px;font-weight:500}
+.version,code,.pattern,#before,#after,textarea{font-family:Consolas,"SFMono-Regular",monospace}
+nav{margin-left:30px;gap:24px}
+.links{margin-left:auto;gap:18px}
+a,button,select,summary{cursor:pointer;color:var(--ink);text-decoration:none;font-weight:550;font-size:13px}
+a:hover,summary:hover{color:var(--accent);text-decoration:underline}
+button,select,input,textarea{font-family:inherit;border:1px solid #cfdad8;border-radius:8px;background:white;padding:8px 13px;color:inherit;min-width:0}
+button{justify-content:center;min-height:36px;gap:7px;line-height:1.35}
+button:hover,select:hover{background:#f3f8f7;border-color:#97b2ac}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #87cdbc;outline-offset:1px}
+nav button,nav button:hover,#lang,#filters button,.close,.remove{background:transparent;border:0;padding:0;color:var(--muted)}
+nav button{height:66px;border-radius:0;font-size:14px}
+nav button[aria-pressed=true],nav button:hover{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.primary{background:var(--accent);color:white;border-color:var(--accent);padding:10px 17px;min-height:40px}
+.primary:hover{background:#004c3d}
+.lead{margin:28px 0 20px}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:-1px;line-height:1.3}
+h2{font-size:17px;letter-spacing:-.4px;font-weight:650}
+p,.note,footer{color:var(--muted);margin-top:6px}
+.panel{margin-bottom:17px;background:white;border:1px solid var(--line);border-radius:15px;padding:19px 23px;box-shadow:0 2px 4px #1b423904}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:29px;margin-top:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.old{background:var(--old)}
+.now{background:var(--now)}
+label{font-size:13px;font-weight:550}
+#before,#after{display:block;width:100%;margin-top:6px;padding:12px;font-size:16px;background:#f9fbfb;color:#173843}
+#after{color:#045d46;background:#f5fbf9;border-color:#a8cfc4}
+.note{font-size:13px;margin-top:12px}
+.note label{gap:6px;color:var(--ink)}
+input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+#status,.badge{display:inline-block;padding:3px 9px;font-weight:650;border-radius:6px;font-size:12px;white-space:nowrap}
+.good,.fixed,.pass{color:#05644e;background:#e1f5ed}
+.bad,.new,.fail{color:var(--red);background:#ffeaeb}
+.persistent{background:#fff1da;color:#945309}
+.correct{color:#526766;background:var(--quiet)}
+#counts{font-size:13px;gap:15px;font-variant-numeric:tabular-nums}
+#counts span:first-child{color:var(--red)}
+#counts span:nth-child(2){color:var(--accent)}
+#charts{margin:19px 0 14px}
+.chart .flex{font-weight:600;margin-bottom:10px}
+.bar{display:grid;align-items:center;grid-template-columns:55px 1fr 104px;gap:10px;margin:7px 0;color:var(--muted);font-size:13px}
+.bar b{text-align:right;font-weight:550;font-variant-numeric:tabular-nums;color:var(--ink)}
+.track{display:block;border-radius:4px;overflow:hidden;height:10px;background:#edf2f2}
+.track i{display:block;height:100%;border-radius:4px}
+.track .worse{background:#dd636a}
+#decision,#summary{line-height:1.6}
+#decision{font-size:13px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+summary{color:var(--accent)}
+#sampleIds{font-size:13px}
+#summary{margin:15px 0 8px}
+#command{font-size:13px;white-space:pre-wrap}
+#views button[aria-pressed=true],#filters button[aria-pressed=true]{background:#e2f1ec;color:var(--accent);font-weight:650}
+#casePanel{padding:18px 0 0;overflow:hidden}
+.inset{padding:0 23px}
+.filters{margin:12px 0}
+#filters{gap:3px}
+#filters button{padding:5px 10px;min-height:31px}
+#filters button:hover{background:var(--quiet)}
+#group{max-width:100%}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left;font-size:13px}
+td,th{padding:10px 12px;border-top:1px solid #e6edeb}
+th{background:#f6f9f8;color:var(--muted);font-size:12px;white-space:nowrap}
+details table{margin-top:12px;min-width:520px}
+#matrix td:first-child,#matrix th:first-child{padding-left:23px;width:46%}
+#matrix td:last-child{padding-right:15px}
+#matrix td{padding-block:7px}
+#matrix textarea{display:block;width:100%;font-family:inherit;font-size:14px;line-height:1.35;background:transparent;border-color:transparent;resize:vertical;padding:3px;margin-left:-4px;min-height:28px}
+#matrix textarea:hover,#matrix textarea:focus{border-color:var(--line)}
+#matrix small{display:block;color:var(--muted);overflow-wrap:anywhere;max-width:390px}
+#matrix tr:hover{background:#fafcfb}
+#matrix input{display:block;margin:0 0 0 15px;cursor:pointer}
+.prediction{white-space:nowrap}
+.miss{color:var(--red);font-weight:600}
+.remove,.close{font-size:21px;width:30px;min-height:32px}
+.remove:hover,.close:hover{color:var(--red);background:#fff1f0}
+#pages{justify-content:center;padding:12px 0}
+footer{font-size:13px;margin:19px 0 30px}
+footer a{color:var(--accent)}
+dialog{width:min(540px,94vw);color:var(--ink);border:0;border-radius:16px;padding:24px;box-shadow:0 20px 80px #112c3040}
+dialog::backdrop{background:#172c3266}
+dialog p{margin:12px 0 16px}
+#source{display:block;width:100%;height:160px;resize:vertical;font-size:14px}
+#file{padding:0 0 12px;border:none;width:100%}
+#error,#warning{color:var(--red)}
+#error{background:#fff1f1;border-radius:9px;padding:14px;margin-bottom:16px}
+.fix{display:inline;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;background:none;border:none;min-height:0;padding:0}
+#comparison[aria-busy=true]{opacity:.5;pointer-events:none}
+.bar span:first-child{white-space:nowrap}
+@media(max-width:760px){
+.wrap{padding:0 14px}
+.top{padding-top:13px;gap:6px}
+.brand{font-size:18px;gap:6px}
+.brand svg{width:26px}
+.version{font-size:10px;padding:2px 4px}
+.links{gap:10px}
+nav{order:4;margin:0;width:100%;gap:20px}
+nav button{height:42px}
+.lead{margin:20px 0 15px}
+h1{font-size:24px}
+.pair{grid-template-columns:1fr;gap:15px}
+.panel{padding:15px}
+#casePanel{padding-top:14px}
+.inset{padding:0 13px}
+#matrix thead{display:none}
+#matrix tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;border-top:1px solid var(--line);padding:9px 13px;gap:4px}
+#matrix td,#matrix td:first-child,#matrix td:last-child{border:none;padding:2px;width:auto;min-width:0}
+#matrix td:first-child{grid-column:1/4;grid-row:1}
+#matrix td:nth-child(6){grid-column:4;grid-row:1;justify-self:end}
+#matrix td[data-title]::before{content:attr(data-title);display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+#matrix td:last-child[colspan]{grid-column:1/-1}
+#matrix textarea{font-size:16px}
+#matrix input{margin:0}
+.badge{font-size:11px;padding:3px 5px}
+.bar{grid-template-columns:52px 1fr 98px}
+#counts{gap:9px}
+#filters button{padding-inline:6px;font-size:12px}
+#filters{gap:0}
 }
-function show(i){
-  const report=reports[i], g=report.groups;
-  const [title,caption,neg,noteNeg,pos,notePos,args]=views[i];
-  document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-  el('heading').textContent=title;
-  el('verdict').textContent=report.status;
-  el('verdict').className=report.status.toLowerCase();
-  el('caption').textContent=caption;
-  el('metrics').innerHTML=metric('False positive rate',g[neg].false_positives,noteNeg,-1)+metric('Recall',g[pos].recall,notePos,1);
-  el('counts').replaceChildren();
-  el('ids').replaceChildren();
-  for(const [key,name] of [['new','new errors'],['fixed','fixed'],['persistent','still wrong']]){
-    const item=report[key], span=document.createElement('span');
-    span.innerHTML='<b>'+num(item.count)+'</b> '+name;
-    if(key==='new' && item.count)span.className='bad';
-    el('counts').append(span);
-    if(item.ids.length){
-      const p=document.createElement('p');
-      p.textContent=name+' · '+item.ids.join(', ');
-      el('ids').append(p);
+@media(max-width:360px){.version{display:none}.links{gap:6px}#counts{font-size:12px}.bar{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <span class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#11604e"/><path d="M7 10h12M7 16h6M7 22h8M22 14v10M17 19h10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>RedactDiff</span>
+  <span class="version">v0.4.0</span>
+  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
+  <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
+</div></header>
+<main class="wrap">
+  <noscript>Enable JavaScript for the interactive playground.</noscript>
+  <div class="lead flex">
+    <div><h1 id="title"></h1><p id="intro"></p></div>
+    <button id="export" class="primary" disabled><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg><span data-ko="보고서 저장">Export report</span></button>
+  </div>
+  <section id="editor" class="panel">
+    <div class="flex">
+      <div class="line"><h2 data-ko="탐지 규칙">Detection rules</h2><span class="tag">JavaScript /u</span></div>
+      <div class="line"><select id="preset" aria-label="Sample rules"><option data-ko="지원 티켓">Support tickets</option><option data-ko="이메일 주소">Email addresses</option><option data-ko="연도와 카드번호">Years and cards</option></select><button id="reset" data-ko="초기화">Reset</button></div>
+    </div>
+    <div class="pair">
+      <label><span class="dot old"></span><span data-ko="변경 전">Before</span>
+        <input type="text" id="before" maxlength="512" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </label>
+      <label><span class="dot now"></span><span data-ko="변경 후">After</span>
+        <input type="text" id="after" maxlength="512" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </label>
+    </div>
+    <div class="flex note"><span data-ko="슬래시 없이 정규식을 입력하세요. 대소문자를 구분하며, 수정 즉시 다시 검사합니다.">Enter a pattern without slashes. Matches are case-sensitive and update as you type.</span>
+      <label class="line"><input type="checkbox" id="strict"><span data-ko="새 오류가 하나라도 있으면 실패">Fail on any new error</span></label>
+    </div>
+  </section>
+  <section id="archive" hidden class="panel">
+    <div class="line" id="views"><button data-ko="카드번호">Card numbers</button><button data-ko="주민등록번호">Korean IDs</button><button data-ko="사용자 규칙">Custom rules</button></div>
+    <p id="summary"></p><code id="command"></code>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="comparison" class="panel">
+    <div class="flex"><div class="line"><h2 data-ko="비교 결과">Comparison</h2><strong id="status" role="status"></strong></div>
+    <div id="counts" class="line"></div></div>
+    <div id="charts" class="pair"></div>
+    <p id="decision"></p>
+    <details id="groups"><summary data-ko="그룹별 오탐률과 탐지율">Group rates and recall</summary>
+      <div class="scroll"><table><thead><tr><th data-ko="그룹">Group</th><th data-ko="음성">Negatives</th><th data-ko="오탐률">False positive rate</th><th data-ko="양성">Positives</th><th data-ko="탐지율">Recall</th></tr></thead><tbody id="rates"></tbody></table></div>
+      <div id="sampleIds"></div>
+    </details>
+  </section>
+  <section class="panel" id="casePanel">
+    <div class="flex inset"><div class="line"><h2 data-ko="테스트 사례">Test cases</h2><span class="tag" id="total"></span></div>
+      <div class="line"><button id="import" data-ko="JSONL 가져오기">Import JSONL</button><button id="add" data-ko="＋ 사례 추가">＋ Add case</button></div>
+    </div>
+    <div class="flex inset filters">
+      <div id="filters" class="line">
+        <button value="all" data-ko="전체">All</button>
+        <button value="new" data-ko="새 오류">New errors</button>
+        <button value="fixed" data-ko="해결">Fixed</button>
+        <button value="persistent" data-ko="남은 오류">Still wrong</button>
+      </div>
+      <select id="group" aria-label="Group filter"></select>
+    </div>
+    <div class="scroll"><table id="matrix"><thead><tr><th data-ko="입력 문장">Test input</th><th data-ko="정답">Expected</th><th data-ko="변경 전">Before</th><th data-ko="변경 후">After</th><th data-ko="결과">Outcome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="pages" class="line"><button id="prev" data-ko="이전">Previous</button><span id="page"></span><button id="next" data-ko="다음">Next</button></div>
+  </section>
+  <footer class="flex"><span data-ko="브라우저 안에서만 처리합니다. 새로고침하면 입력이 사라집니다.">Runs locally in this tab. Reloading clears your edits.</span>
+    <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
+  </footer>
+</main>
+<dialog id="io">
+  <div class="flex"><h2 data-ko="테스트 사례 가져오기">Import test cases</h2><button class="close" aria-label="Close">×</button></div>
+  <p data-ko="한 줄에 JSON 객체 하나씩 붙여넣거나 UTF-8 파일을 선택하세요. 가져오면 현재 사례를 교체하며 규칙은 그대로 유지합니다.">Paste one JSON object per line or load a UTF-8 file. Import replaces the cases and keeps both rules.</p>
+  <p data-ko="최대 1,000행, 1MB, 문장당 4,096자입니다. ID와 그룹에는 개인정보를 넣지 마세요.">Up to 1,000 rows, 1 MB and 4,096 characters per input. Use non-identifying IDs and groups.</p>
+  <input type="file" id="file" accept=".jsonl,.ndjson,.txt">
+  <textarea spellcheck="false" id="source" aria-label="JSONL" placeholder='{"id":"case-1","group":"support","text":"TKT-123456","expected":true}'></textarea>
+  <p id="warning" role="alert"></p>
+  <div class="flex"><button id="fill" data-ko="현재 사례 불러오기">Load current cases</button><button id="apply" class="primary" data-ko="사례 교체">Replace cases</button></div>
+</dialog>
+<dialog id="download">
+  <div class="flex"><h2 data-ko="보고서 저장">Export report</h2><button class="close" aria-label="Close">×</button></div>
+  <p data-ko="그룹별 통계와 오류·해결 사례의 ID를 포함합니다. 문장 원문과 정규식은 제외합니다.">Includes group counts and case IDs for errors and fixes. Input text and regex rules are excluded.</p>
+  <div class="line"><button class="primary" id="json">JSON</button><button id="md">Markdown</button></div>
+</dialog>
+<script id="reports" type="application/json">[{"status":"PASS","fail_on":"worse group rates","total":100000,"groups":{"years_row":{"false_positives":{"total":20000,"before":20000,"after":0},"recall":{"total":0,"before":0,"after":0}},"ports_row":{"false_positives":{"total":20000,"before":9710,"after":190},"recall":{"total":0,"before":0,"after":0}},"amounts_row":{"false_positives":{"total":20000,"before":20000,"after":387},"recall":{"total":0,"before":0,"after":0}},"sixteen_digit_blob":{"false_positives":{"total":20000,"before":20000,"after":367},"recall":{"total":0,"before":0,"after":0}},"valid_cards":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}}},"new":{"count":0,"ids":[]},"fixed":{"count":68766,"ids":["years_row-00001","years_row-00002","years_row-00003","years_row-00004","years_row-00005"]},"persistent":{"count":944,"ids":["ports_row-00143","ports_row-00186","ports_row-00192","ports_row-00232","ports_row-00242"]}},{"status":"FAIL","fail_on":"worse group rates","total":120000,"groups":{"random_13_digits":{"false_positives":{"total":20000,"before":310,"after":40},"recall":{"total":0,"before":0,"after":0}},"epoch_millis_2026":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"numeric_table_row":{"false_positives":{"total":20000,"before":338,"after":41},"recall":{"total":0,"before":0,"after":0}},"impossible_date_row":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"issued_before_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}},"issued_after_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":1943}}},"new":{"count":18057,"ids":["issued_after_2020_10-00003","issued_after_2020_10-00004","issued_after_2020_10-00005","issued_after_2020_10-00006","issued_after_2020_10-00007"]},"fixed":{"count":567,"ids":["random_13_digits-00099","random_13_digits-00283","random_13_digits-00284","random_13_digits-00354","random_13_digits-00606"]},"persistent":{"count":81,"ids":["random_13_digits-00673","random_13_digits-00762","random_13_digits-00985","random_13_digits-01273","random_13_digits-01866"]}},{"status":"PASS","fail_on":"worse group rates","total":5,"groups":{"support":{"false_positives":{"total":3,"before":2,"after":0},"recall":{"total":2,"before":2,"after":2}}},"new":{"count":0,"ids":[]},"fixed":{"count":2,"ids":["date-01","price-01"]},"persistent":{"count":0,"ids":[]}}]</script>
+<script id="worker" type="text/plain">// Runs in a disposable Web Worker. No input text or patterns in the output.
+function evaluateRules({ rules, cases, strict }) {
+  const patterns = [];
+  for (const [i, source] of rules.entries()) {
+    if (!source) return { error: 'empty', side: i };
+    if (source.length > 512) return { error: 'long', side: i };
+    try {
+      patterns.push(new RegExp(source, 'u'));
+    } catch {
+      return { error: 'invalid', side: i };
     }
   }
-  const table=document.querySelector('tbody');
-  table.replaceChildren();
-  for(const [name,m] of Object.entries(g)){
-    const row=table.insertRow();
-    for(const text of [name,rate(m.false_positives),rate(m.recall)])row.insertCell().textContent=text;
-  }
-  el('command').textContent='python -m guardrail_evals diff '+args;
-  el('sample').textContent=num(report.total)+' synthetic cases';
+
+  const metric = () => ({ total: 0, before: 0, after: 0 });
+  const group = () => ({ false_positives: metric(), recall: metric() });
+  const errors = () => ({ count: 0, ids: [] });
+  const totals = group();
+  const report = {
+    status: 'PASS', fail_on: strict ? 'any new error' : 'worse group rates',
+    total: cases.length, groups: Object.create(null),
+    new: errors(), fixed: errors(), persistent: errors()
+  };
+  const outcomes = cases.map(row => {
+    const before = patterns[0].test(row.text);
+    const after = patterns[1].test(row.text);
+    const bucket = report.groups[row.group] ??= group();
+    for (const entry of [bucket, totals]) {
+      const m = row.expected ? entry.recall : entry.false_positives;
+      m.total++;
+      m.before += Number(before);
+      m.after += Number(after);
+    }
+    const kind = before === after
+      ? (after === row.expected ? 'correct' : 'persistent')
+      : (after === row.expected ? 'fixed' : 'new');
+    if (kind !== 'correct') {
+      report[kind].count++;
+      report[kind].ids.push(row.id);
+    }
+    return { before, after, kind };
+  });
+  const worse = Object.values(report.groups).some(({false_positives: fp, recall: r}) =>
+    fp.after > fp.before || r.after < r.before);
+  if (worse || (strict && report.new.count)) report.status = 'FAIL';
+  return { report, totals, outcomes };
 }
-document.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>show(i)));
-show(0);
+
+self.onmessage = event => self.postMessage(evaluateRules(event.data));
 </script>
-</html>
+<script>
+const samples = [
+  {
+    group: 'tickets',
+    rules: [String.raw`\b\d{6}\b`, String.raw`\bTKT-\d{6}\b`],
+    rows: [
+      ['Please check TKT-123456.', true], ['Build date 240601', false],
+      ['Legacy ticket TKT 452891', true], ['Order total 123456 KRW', false],
+      ['Reopen TKT-987654', true], ['Invoice no. 305199', false],
+      ['TKT-442200 closed', true], ['No tickets found', false]
+    ]
+  },
+  {
+    group: 'email',
+    rules: [String.raw`[\w.]+@[\w.]+`, String.raw`[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}\b`],
+    rows: [
+      ['Send to sam@example.org', true], ['shell@localhost', false],
+      ['mail+test@example.com', true], ['Add @ops to the channel', false],
+      ['build@v1.2', false], ['a-b@example.net', true]
+    ]
+  },
+  {
+    group: 'years',
+    rules: [String.raw`\b\d{4}(?: \d{4}){3}\b`, String.raw`\b[45]\d{3}(?: \d{4}){3}\b`],
+    rows: [
+      ['2023 2024 2025 2026', false], ['4111 1111 1111 1111', true],
+      ['1998 1999 2000 2001', false], ['4000 3000 2000 1000 units', false],
+      ['5555 5555 5555 4444', true], ['2027 2028 2029 2030', false]
+    ]
+  }
+];
+
+function parseCases(source) {
+  const cases = [], seen = new Set();
+  const label = value => typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,80}$/u.test(value);
+  if (source.length > 1000000) throw Error('size');
+  for (const [i, line] of source.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    let row;
+    try {
+      row = JSON.parse(line);
+      // The four valid fields all hold primitive values. Count keys before
+      // JSON.parse can silently replace a repeated field.
+      const keys = line.match(/"(?:[^"\\]|\\.)*"\s*:/gu);
+      if (keys?.length !== 4 || !label(row.id) || !label(row.group) ||
+          typeof row.expected !== 'boolean' || typeof row.text !== 'string' ||
+          row.text.length > 4096 || seen.has(row.id)) throw Error();
+    } catch {
+      throw Error(String(i + 1));
+    }
+    seen.add(row.id);
+    cases.push(row);
+    if (cases.length > 1000) throw Error('size');
+  }
+  if (!cases.length) throw Error('none');
+  return cases;
+}
+
+function markdown(report) {
+  const pct = (m,k) => (m[k] * 100 / m.total).toFixed(2) + '%';
+  const rate = m => m.total ? pct(m,'before')+' → '+pct(m,'after') : 'N/A';
+  const lines = [
+    '## RedactDiff | '+report.status+' | '+report.total+' cases', '',
+    'Fail on '+report.fail_on+'.', '',
+    '| Group | Negatives | False positive rate | Positives | Recall |',
+    '| --- | ---: | --- | ---: | --- |'
+  ];
+  for (const [name,{false_positives: fp, recall: r}] of Object.entries(report.groups)) {
+    lines.push('| \x60'+name+'\x60 | '+fp.total+' | '+rate(fp)+' | '+r.total+' | '+rate(r)+' |');
+  }
+  lines.push('');
+  for (const key of ['new','fixed','persistent']) {
+    const {count, ids} = report[key];
+    lines.push('- '+key+': '+count+'  '+ids.map(id => '\x60'+id+'\x60').join(', '));
+  }
+  return lines.join('\n')+'\n';
+}
+
+const $ = id => document.getElementById(id);
+const savedReports = JSON.parse($('reports').textContent);
+const pageSize = 10;
+let ko = navigator.language.startsWith('ko');
+const t = (en,kr) => ko ? kr : en;
+const n = value => value.toLocaleString('en-US');
+const pct = value => (100*value).toFixed(2).replace(/\.?0+$/,'')+'%';
+const ruleFields = [$('before'),$('after')];
+const workerURL = URL.createObjectURL(new Blob([$('worker').textContent], {type:'text/javascript'}));
+let cases, sample = 0, dirty = false, archived = false, view = 0;
+let result, running, timer, filter = 'all', page = 0, selectedGroup = '';
+const views = [
+  ['--demo card','years_row','valid_cards'],
+  ['--demo rrn','random_13_digits','issued_after_2020_10'],
+  ['--before examples.rules:old --after examples.rules:new --cases examples/cases.jsonl','support','support']
+];
+
+function node(tag,text,cls) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (cls) item.className = cls;
+  return item;
+}
+function label(kind) {
+  return {new:t('New error','새 오류'),fixed:t('Fixed','해결'),persistent:t('Still wrong','남은 오류'),
+    correct:t('Correct','정상')}[kind];
+}
+function stop() {
+  clearTimeout(timer);
+  running?.terminate();
+  running = null;
+}
+function invalidate() {
+  stop();
+  result = null;
+  $('export').disabled = true;
+  $('error').hidden = true;
+  $('comparison').setAttribute('aria-busy','true');
+  $('rows').querySelectorAll('.computed').forEach(td => td.textContent = '…');
+}
+function error(message) {
+  invalidate();
+  $('comparison').hidden = true;
+  $('error').textContent = message;
+  $('error').hidden = false;
+}
+function update(delay=120) {
+  invalidate();
+  if (archived) {
+    const report = savedReports[view];
+    const [args,neg,pos] = views[view];
+    $('command').textContent = 'python -m guardrail_evals diff '+args;
+    $('summary').textContent = [
+      t('Four years look like a card number. The charts compare rows of years with synthetic 16-digit cards.',
+        '연도 네 개를 카드번호로 오인하는 사례입니다. 연도 행과 합성 16자리 카드번호 그룹을 비교합니다.'),
+      t('A legacy check digit misses 18,057 IDs. The charts show random 13-digit strings and IDs with randomized tails.',
+        '기존 검증번호 검사로 18,057건을 놓칩니다. 무작위 13자리 숫자와 뒷자리가 무작위인 합성 번호를 비교합니다.'),
+      t('Requiring a TKT- prefix keeps dates and prices visible.','TKT- 접두사를 확인해 날짜와 가격을 그대로 둡니다.')
+    ][view]+' · '+n(report.total)+t(' synthetic cases','개 합성 사례');
+    [...$('views').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+    display({report, totals:{false_positives:report.groups[neg].false_positives,recall:report.groups[pos].recall}});
+    return;
+  }
+  timer = setTimeout(() => {
+    const timeout = t('Comparison stopped. Simplify the pattern or reduce the input size.',
+      '시간이 초과됐습니다. 정규식을 단순화하거나 입력을 줄여 주세요.');
+    const workerError = t('This browser could not start the comparison worker.','이 브라우저에서 비교 작업을 시작할 수 없습니다.');
+    try {
+      const worker = running = new Worker(workerURL);
+      worker.onerror = () => { if (running===worker) error(workerError); };
+      worker.onmessage = ({data}) => {
+        if (running !== worker) return;
+        stop();
+        if (data.error) {
+          const which = data.side ? t('After','변경 후') : t('Before','변경 전');
+          return error(which+' · '+({
+            empty:t('Enter a pattern.','정규식을 입력하세요.'),
+            invalid:t('Invalid JavaScript regular expression.','유효하지 않은 JavaScript 정규식입니다.'),
+            long:t('Use at most 512 characters.','최대 512자로 입력하세요.')
+          })[data.error]);
+        }
+        display(data);
+      };
+      timer = setTimeout(()=>error(timeout),1500);
+      worker.postMessage({rules:ruleFields.map(field=>field.value),cases,strict:$('strict').checked});
+    } catch { error(workerError); }
+  },delay);
+}
+
+function chart(metric,misses) {
+  const panel = node('div',undefined,'chart');
+  const head = node('div',undefined,'flex');
+  const count = side => misses ? metric.total-metric[side] : metric[side];
+  const delta = count('after')-count('before');
+  const title = misses ? t('Missed matches','미탐') : t('False positives','오탐');
+  head.append(node('span',title));
+  if (metric.total) head.append(node('span',delta ? (delta>0?'+':'')+n(delta) : t('No change','변화 없음'),
+    'badge '+(delta>0?'bad':delta<0?'good':'correct')));
+  panel.append(head);
+  if (!metric.total) {
+    panel.append(node('p',misses?t('N/A · No positive cases','측정 불가 · 양성 사례 없음'):
+      t('N/A · No negative cases','측정 불가 · 음성 사례 없음')));
+    return panel;
+  }
+  for (const side of ['before','after']) {
+    const bar = node('div',undefined,'bar');
+    const track = node('span',undefined,'track');
+    const fill = node('i',undefined,side==='before'?'old':delta>0?'worse':'now');
+    fill.style.width = (100*count(side)/metric.total)+'%';
+    track.append(fill);
+    bar.append(node('span',side==='before'?t('Before','변경 전'):t('After','변경 후')),track,
+      node('b',n(count(side))+' / '+n(metric.total)));
+    panel.append(bar);
+  }
+  return panel;
+}
+function display(data) {
+  result = data;
+  const {report,totals} = result;
+  const fail = report.status === 'FAIL';
+  $('comparison').hidden = false;
+  $('comparison').setAttribute('aria-busy','false');
+  $('export').disabled = false;
+  $('status').className = fail?'fail':'pass';
+  $('status').textContent = fail?t('FAIL','실패'):t('PASS','통과');
+  $('charts').replaceChildren(chart(totals.false_positives,false),chart(totals.recall,true));
+  $('counts').replaceChildren(...['new','fixed','persistent'].map(k=>node('span',
+    (k==='new'?t('New errors','새 오류'):label(k))+' '+n(report[k].count))));
+  const rows = $('rates');
+  rows.replaceChildren();
+  const worse = [];
+  const rate = m => m.total ? pct(m.before/m.total)+' → '+pct(m.after/m.total) : 'N/A';
+  for (const [group,{false_positives:f,recall:r}] of Object.entries(report.groups)) {
+    const tr = rows.insertRow();
+    for(const val of [group,n(f.total),rate(f),n(r.total),rate(r)]) tr.insertCell().textContent=val;
+    if (f.after>f.before || r.after<r.before) {
+      worse.push(group);
+      tr.className='bad';
+    }
+  }
+  $('decision').textContent = worse.length ? t('Regression in ','성능이 떨어진 그룹 · ')+worse.join(', ')
+    : fail?t('Strict mode caught a new error despite stable or improved group rates.','그룹 지표가 나빠지지 않았지만 새 오류가 있어 실패했습니다.')
+    : report.new.count?t('Group rates passed. Check new errors before merging.','그룹 지표는 통과했습니다. 새 오류를 확인하세요.')
+    : t('No new errors in this comparison.','이 비교에서 새로 발생한 오류가 없습니다.');
+  if (!archived && sample===0 && !dirty) {
+    const fix = node('button',t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
+    fix.onclick=()=>{
+      $('after').value=String.raw`\bTKT[- ]\d{6}\b`;
+      dirty=true;
+      update(0);
+    };
+    $('decision').textContent=t('The new rule misses “TKT 452891”. ','새 규칙은 “TKT 452891”을 놓칩니다. ');
+    $('decision').append(fix);
+  }
+  $('sampleIds').replaceChildren();
+  if (archived) {
+    for(const key of ['new','fixed','persistent']) {
+      if(report[key].ids.length) $('sampleIds').append(node('p',label(key)+' · '+report[key].ids.join(', ')));
+    }
+  } else if ((filter==='all' || $('rows').contains(document.activeElement)) && $('rows').querySelector('tr[data-index]')) {
+    paintRows();
+  } else renderCases();
+}
+function paintRows() {
+  if (!result?.outcomes) return;
+  for (const tr of $('rows').querySelectorAll('tr[data-index]')) {
+    const i = Number(tr.dataset.index), item = result.outcomes[i];
+    for(const [column,key] of [[2,'before'],[3,'after']]) {
+      const cell = tr.cells[column];
+      cell.textContent = item[key]?t('Match','탐지'):t('Clear','통과');
+      cell.className = 'computed prediction'+(item[key]!==cases[i].expected?' miss':'');
+    }
+    tr.cells[4].replaceChildren(node('span',label(item.kind),'badge '+item.kind));
+  }
+}
+function renderCases() {
+  const tbody = $('rows');
+  const indexes = cases.map((_,i)=>i).filter(i=>
+    (!selectedGroup || cases[i].group===selectedGroup) &&
+    (filter==='all' || result?.outcomes?.[i].kind===filter));
+  const pages = Math.ceil(indexes.length/pageSize);
+  page = Math.max(0,Math.min(page,pages-1));
+  $('total').textContent = n(cases.length);
+  $('add').disabled = cases.length>=1000;
+  $('group').replaceChildren(new Option(t('All groups','모든 그룹'),''),
+    ...[...new Set(cases.map(c=>c.group))].map(name=>new Option(name,name)));
+  $('group').value = selectedGroup;
+  for (const b of $('filters').children) b.setAttribute('aria-pressed',filter===b.value);
+  $('pages').hidden = pages<=1;
+  $('page').textContent = (page+1)+' / '+pages;
+  $('prev').disabled = page===0;
+  $('next').disabled = page>=pages-1;
+  tbody.replaceChildren();
+  if (!indexes.length) {
+    const empty = tbody.insertRow().insertCell();
+    empty.colSpan=6;
+    empty.textContent = t('No matching cases.','해당하는 사례가 없습니다.');
+  }
+  for (const i of indexes.slice(page*pageSize,(page+1)*pageSize)) {
+    const row = cases[i], tr = tbody.insertRow();
+    tr.dataset.index = i;
+    const input = node('textarea');
+    input.value=row.text;
+    input.rows = Math.min(4,Math.max(1,row.text.split('\n').length));
+    input.maxLength=4096;
+    input.spellcheck=false;
+    input.autocomplete='off';
+    input.placeholder = t('Enter test input','테스트 문장 입력');
+    input.setAttribute('aria-label',row.id);
+    input.onblur = () => {
+      if (filter!=='all' && result?.outcomes?.[i].kind!==filter) {
+        // Defer until a click on another cell or control has completed.
+        setTimeout(()=>{ if (!tbody.contains(document.activeElement) && !archived) renderCases(); },150);
+      }
+    };
+    input.oninput = () => {
+      row.text = input.value;
+      dirty = true;
+      update();
+    };
+    tr.insertCell().append(input,node('small',row.id+' · '+row.group));
+    const check = node('input');
+    check.type='checkbox';
+    check.checked=row.expected;
+    check.setAttribute('aria-label',t('Should match ','탐지 대상 ')+row.id);
+    check.onchange = ()=>{row.expected=check.checked;dirty=true;update(0);};
+    const truth = tr.insertCell();
+    truth.dataset.title=t('Expected','정답');
+    truth.append(check);
+    for (const name of [t('Before','변경 전'),t('After','변경 후'),t('Outcome','결과')]) {
+      const td=tr.insertCell();
+      td.className='computed';
+      td.dataset.title=name;
+      td.textContent='…';
+    }
+    const del = node('button','×','remove');
+    del.disabled=cases.length===1;
+    del.setAttribute('aria-label',t('Remove ','삭제 ')+row.id);
+    del.onclick=()=>{
+      cases.splice(i,1); dirty=true;
+      if (!cases.some(c=>c.group===selectedGroup)) selectedGroup='';
+      invalidate(); renderCases(); update(0);
+    };
+    tr.insertCell().append(del);
+  }
+  paintRows();
+}
+function replaceCases(rows) {
+  invalidate();
+  cases=rows; page=0; filter='all'; selectedGroup='';
+  renderCases(); update(0);
+}
+function loadSample(i) {
+  if (dirty && !confirm(t('Replace edited rules and cases with this sample?','변경한 규칙과 사례를 예제로 교체할까요?'))) {
+    $('preset').selectedIndex=sample;
+    return;
+  }
+  dirty=false; sample=i;
+  const s=samples[i];
+  $('preset').selectedIndex=i;
+  ruleFields.forEach((field,index)=>field.value=s.rules[index]);
+  $('strict').checked=false;
+  replaceCases(s.rows.map(([text,expected],j)=>({id:'case-'+(j+1),group:s.group,text,expected})));
+}
+function layout() {
+  document.documentElement.lang=ko?'ko':'en';
+  for (const item of document.querySelectorAll('[data-ko]')) {
+    item.dataset.en ??= item.textContent;
+    item.textContent=ko?item.dataset.ko:item.dataset.en;
+  }
+  $('lang').textContent=ko?'English':'한국어';
+  $('title').textContent=archived?t('Benchmark reports','벤치마크 보고서'):t('Compare detection rules','탐지 규칙 비교');
+  $('intro').textContent=archived?t('Saved Python results on synthetic examples.','Python으로 합성 데이터를 비교한 저장 결과입니다.'):
+    t('Edit either regex or a test case to see what changes. Check Expected for text that should match.',
+      '정규식이나 예문을 수정해 보세요. 탐지해야 하는 문장은 정답에 체크하세요.');
+  $('editor').hidden=$('casePanel').hidden=archived;
+  $('archive').hidden=!archived;
+  $('live').setAttribute('aria-pressed',!archived);
+  $('saved').setAttribute('aria-pressed',archived);
+  $('groups').open=archived;
+  if (cases) {
+    invalidate();
+    if (!archived) renderCases();
+    update(0);
+  }
+}
+
+$('live').onclick=()=>{archived=false;layout();};
+$('saved').onclick=()=>{archived=true;layout();};
+$('lang').onclick=()=>{ko=!ko;layout();};
+[...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;update();});
+$('preset').onchange=()=>loadSample($('preset').selectedIndex);
+$('reset').onclick=()=>loadSample(sample);
+for(const field of ruleFields) field.oninput=()=>{dirty=true;update();};
+$('strict').onchange=()=>{dirty=true;update(0);};
+$('group').onchange=()=>{selectedGroup=$('group').value;page=0;renderCases();};
+for(const b of $('filters').children) b.onclick=()=>{filter=b.value;page=0;renderCases();};
+$('prev').onclick=()=>{page--;renderCases();};
+$('next').onclick=()=>{page++;renderCases();};
+$('add').onclick=()=>{
+  const ids=new Set(cases.map(c=>c.id));
+  let j=cases.length+1;
+  while (ids.has('case-'+j)) j++;
+  const group=selectedGroup || cases[0].group;
+  cases.push({id:'case-'+j,group,text:'',expected:false});
+  filter='all';selectedGroup='';dirty=true;page=Math.floor((cases.length-1)/pageSize);
+  invalidate();renderCases();update(0);
+  $('rows').lastElementChild.querySelector('textarea').focus();
+};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('import').onclick=()=>{
+  $('source').value=$('file').value=$('warning').textContent='';
+  $('io').showModal();
+};
+$('fill').onclick=()=>{
+  $('source').value=cases.map(row=>JSON.stringify(row)).join('\n');
+  $('warning').textContent='';
+};
+const sizeWarning = ()=>t('Maximum 1 MB and 1,000 cases.','최대 1MB, 1,000행까지 가능합니다.');
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  if (!file) return;
+  $('source').value='';
+  $('warning').textContent='';
+  if(file.size>1000000) { $('warning').textContent=sizeWarning();return; }
+  try { $('source').value=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()); }
+  catch { $('warning').textContent=t('Select a UTF-8 file.','UTF-8 파일을 선택하세요.'); }
+};
+$('apply').onclick=()=>{
+  try {
+    const value=$('source').value;
+    if (new Blob([value]).size>1000000) throw Error('size');
+    const rows=parseCases(value);
+    dirty=true;replaceCases(rows);$('io').close();
+  } catch (err) {
+    $('warning').textContent=err.message==='size'?sizeWarning():err.message==='none'?
+      t('Enter at least one case.','사례를 하나 이상 입력하세요.'):
+      t('Invalid JSONL or duplicate ID on line ','JSONL 형식 오류 또는 중복 ID가 있는 행 · ')+err.message;
+  }
+};
+$('io').onclose=()=>{ $('source').value=$('file').value=''; };
+$('export').onclick=()=>$('download').showModal();
+function save(asJSON) {
+  if (!result) return;
+  const body=asJSON?JSON.stringify(result.report,null,2):markdown(result.report);
+  const blob=new Blob([body],{type:asJSON?'application/json':'text/markdown;charset=utf-8'});
+  const link=node('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='redactdiff-'+(archived?['card','rrn','tickets'][view]:'report')+(asJSON?'.json':'.md');
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  $('download').close();
+}
+$('json').onclick=()=>save(true);
+$('md').onclick=()=>save(false);
+layout();
+loadSample(0);
+
+</script>
+</body></html>
