@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Segoe UI,Arial,sans-serif">
+  <title>RedactDiff — One space changes the result</title>
+  <defs>
+    <pattern width="29" height="29" patternUnits="userSpaceOnUse" id="dots"><circle cx="1.7" cy="1.7" r="1.5" fill="#76b9a6" opacity=".38"/></pattern>
+    <path id="stub" d="M18 0H444Q462 0 462 18V47A15 15 0 0 0 462 77V106Q462 124 444 124H18Q0 124 0 106V77A15 15 0 0 0 0 47V18Q0 0 18 0Z"/>
+  </defs>
+  <rect width="1280" height="640" fill="#073c34"/>
+  <path d="M580 0h700v640H780Z" fill="#0d4c40"/>
+  <path d="M580 0h700v640H780Z" fill="url(#dots)"/>
+  <g transform="translate(80 219)">
+    <g transform="scale(1.56)">
+      <rect width="48" height="48" rx="13" fill="#bafa83"/>
+      <path d="M10 15h23M10 24h9M10 33h9" fill="none" stroke="#073c34" stroke-linecap="round" stroke-width="5"/>
+      <path d="M27 30h12m-6-6v12" fill="none" stroke="#073c34" stroke-linecap="round" stroke-width="4.5"/>
+    </g>
+    <text x="96" y="63" font-size="85" font-weight="700" letter-spacing="-4" fill="#f7fcf6">RedactDiff</text>
+    <g font-size="36" letter-spacing="-.7"><text y="145" fill="#f7fcf6">Test a PII rule change.</text><text y="192" fill="#bafa83">See what it misses.</text></g>
+  </g>
+  <g font-family="Consolas,monospace" font-size="40" fill="#073c34">
+    <g transform="translate(707 178)">
+      <use href="#stub" fill="#f4f9ef"/>
+      <text x="38" y="78">TKT-452891</text>
+      <path d="M306 0v124" stroke="#a0b8a9" stroke-width="2" stroke-dasharray="6 7"/>
+      <path d="M365 57l12 12 22-25" fill="none" stroke="#07684f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="382" y="99" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="2">MATCH</text>
+    </g>
+    <g transform="translate(742 333)">
+      <use href="#stub" fill="#bafa83"/>
+      <rect x="103.5" y="39" width="23" height="50" rx="4" fill="#073c34"/>
+      <path d="M108 67v5h14v-5" stroke="#bafa83" stroke-width="2.5" fill="none"/>
+      <text x="38" y="78">TKT 452891</text>
+      <path d="M306 0v124" stroke="#6aae62" stroke-width="2" stroke-dasharray="6 7"/>
+      <path d="M371 43l23 23m0-23-23 23" fill="none" stroke="#073c34" stroke-width="6" stroke-linecap="round"/>
+      <text x="382" y="99" text-anchor="middle" font-size="19" font-weight="700" letter-spacing="2">MISSED</text>
+    </g>
+  </g>
+  <g fill="#a5cfbf" font-size="19" font-family="Consolas,monospace" letter-spacing="2">
+    <text x="80" y="99">OPEN SOURCE  /  PYTHON + WEB</text>
+    <text x="80" y="566">FALSE POSITIVES + MISSED MATCHES</text>
+  </g>
+</svg>

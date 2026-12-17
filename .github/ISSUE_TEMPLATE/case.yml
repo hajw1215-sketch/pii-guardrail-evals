@@ -1,0 +1,40 @@
+name: "Share a synthetic test case · 가상 사례 제안"
+description: "Show a false positive or a missed match with one invented example."
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Use invented inputs only. Never paste real logs, secrets, private rules or personal data.
+        공개 게시판입니다. 실제 로그, 인증정보, 사내 규칙, 개인정보를 올리지 마세요.
+  - type: dropdown
+    id: expected
+    attributes:
+      label: "Expected decision · 기대 결과"
+      options:
+        - "Match · 탐지해야 합니다"
+        - "Clear · 그대로 두어야 합니다"
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "One synthetic example · 가상 예문 한 줄"
+      placeholder: "Build date 240601"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "What happened? · 실제 결과"
+      description: "Which example or detector did you try? Which result surprised you?"
+    validations:
+      required: true
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: "Privacy · 공개 확인"
+      options:
+        - label: "Everything above is synthetic and safe to share publicly. 모두 공개 가능한 가상 자료입니다."
+          required: true

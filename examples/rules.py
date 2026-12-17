@@ -9,3 +9,8 @@ def old(text: str) -> bool:
 
 def new(text: str) -> bool:
     return bool(re.search(r"\bTKT-\d{6}\b", text))
+
+
+def fixed(text: str) -> bool:
+    """Also accept the space used by legacy tickets in tickets.jsonl."""
+    return bool(re.search(r"\bTKT[- ]\d{6}\b", text))

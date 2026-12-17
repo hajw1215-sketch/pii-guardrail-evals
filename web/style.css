@@ -7,6 +7,9 @@ body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.5 -apple-system,Bl
 .flex{justify-content:space-between}
 header{background:#fff;border-bottom:1px solid var(--line)}
 .brand{font-size:21px;letter-spacing:-.8px;font-weight:730;gap:9px}
+.brand svg{width:32px;height:32px}
+#nextStep{margin-top:13px;background:#eef8ef;padding:12px 14px;border-radius:9px;font-size:13px}
+#nextStep a{color:#075844}
 .version,.tag{font-size:12px;color:var(--muted);background:var(--quiet);padding:3px 8px;border-radius:6px;font-weight:500}
 .version,code,.pattern,#before,#after,textarea{font-family:Consolas,"SFMono-Regular",monospace}
 nav{margin-left:30px;gap:24px}

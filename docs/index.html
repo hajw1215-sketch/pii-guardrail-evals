@@ -6,6 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
 <title>RedactDiff · Compare PII detection rules</title>
 <meta name="description" content="Edit two regex rules, test labeled examples locally and see what a detector change fixes or breaks.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RedactDiff · Test a PII rule change">
+<meta property="og:description" content="Fix three false alarms without missing a ticket. Try eight labeled cases in your browser or bring your own rules.">
+<meta property="og:url" content="https://hajw1215-sketch.github.io/pii-guardrail-evals/">
+<meta property="og:image" content="https://hajw1215-sketch.github.io/pii-guardrail-evals/social.png">
+<meta property="og:image:alt" content="A rule matches TKT-452891 and misses TKT 452891 because of a space.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20width%3D%2248%22%20height%3D%2248%22%20role%3D%22img%22%20aria-label%3D%22RedactDiff%22%3E%0A%20%20%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%23073c34%22/%3E%0A%20%20%3Cpath%20d%3D%22M10%2015h23M10%2024h9M10%2033h9%22%20fill%3D%22none%22%20stroke%3D%22%23fcfff7%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%225%22/%3E%0A%20%20%3Cpath%20d%3D%22M27%2030h12m-6-6v12%22%20fill%3D%22none%22%20stroke%3D%22%23bafa83%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%224.5%22/%3E%0A%3C/svg%3E">
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ink:#192f30;--muted:#55696c;--line:#dbe3e2;--accent:#08644f;--quiet:#f3f7f6;--red:#ac303c;--old:#8799af;--now:#118568}
@@ -15,6 +23,9 @@ body{margin:0;background:#f4f7f6;color:var(--ink);font:14px/1.5 -apple-system,Bl
 .flex{justify-content:space-between}
 header{background:#fff;border-bottom:1px solid var(--line)}
 .brand{font-size:21px;letter-spacing:-.8px;font-weight:730;gap:9px}
+.brand svg{width:32px;height:32px}
+#nextStep{margin-top:13px;background:#eef8ef;padding:12px 14px;border-radius:9px;font-size:13px}
+#nextStep a{color:#075844}
 .version,.tag{font-size:12px;color:var(--muted);background:var(--quiet);padding:3px 8px;border-radius:6px;font-weight:500}
 .version,code,.pattern,#before,#after,textarea{font-family:Consolas,"SFMono-Regular",monospace}
 nav{margin-left:30px;gap:24px}
@@ -142,7 +153,11 @@ h1{font-size:24px}
 </head>
 <body>
 <header><div class="wrap top">
-  <span class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#11604e"/><path d="M7 10h12M7 16h6M7 22h8M22 14v10M17 19h10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>RedactDiff</span>
+  <span class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="RedactDiff">
+  <rect width="48" height="48" rx="13" fill="#073c34"/>
+  <path d="M10 15h23M10 24h9M10 33h9" fill="none" stroke="#fcfff7" stroke-linecap="round" stroke-width="5"/>
+  <path d="M27 30h12m-6-6v12" fill="none" stroke="#bafa83" stroke-linecap="round" stroke-width="4.5"/>
+</svg>RedactDiff</span>
   <span class="version">v0.4.0</span>
   <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
   <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
@@ -180,6 +195,13 @@ h1{font-size:24px}
     <div id="counts" class="line"></div></div>
     <div id="charts" class="pair"></div>
     <p id="decision"></p>
+    <div id="nextStep" class="flex" hidden>
+      <span data-ko="같은 비교를 Python에서도 실행해 보세요.">Try the same check in Python.</span>
+      <div class="line">
+        <a id="pythonGuide" target="_blank" rel="noopener noreferrer" data-ko="실행 방법 ↗">Quick start ↗</a>
+        <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="어디에서 막히셨나요? ↗">Give feedback ↗</a>
+      </div>
+    </div>
     <details id="groups"><summary data-ko="그룹별 오탐률과 탐지율">Group rates and recall</summary>
       <div class="scroll"><table><thead><tr><th data-ko="그룹">Group</th><th data-ko="음성">Negatives</th><th data-ko="오탐률">False positive rate</th><th data-ko="양성">Positives</th><th data-ko="탐지율">Recall</th></tr></thead><tbody id="rates"></tbody></table></div>
       <div id="sampleIds"></div>
@@ -202,7 +224,7 @@ h1{font-size:24px}
     <div id="pages" class="line"><button id="prev" data-ko="이전">Previous</button><span id="page"></span><button id="next" data-ko="다음">Next</button></div>
   </section>
   <footer class="flex"><span data-ko="브라우저 안에서만 처리합니다. 새로고침하면 입력이 사라집니다.">Runs locally in this tab. Reloading clears your edits.</span>
-    <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
+    <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="사용 의견 남기기 ↗">First-run feedback ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
   </footer>
 </main>
 <dialog id="io">
@@ -472,6 +494,7 @@ function display(data) {
   $('export').disabled = false;
   $('status').className = fail?'fail':'pass';
   $('status').textContent = fail?t('FAIL','실패'):t('PASS','통과');
+  $('nextStep').hidden = archived || !dirty;
   $('charts').replaceChildren(chart(totals.false_positives,false),chart(totals.recall,true));
   $('counts').replaceChildren(...['new','fixed','persistent'].map(k=>node('span',
     (k==='new'?t('New errors','새 오류'):label(k))+' '+n(report[k].count))));
@@ -618,6 +641,8 @@ function layout() {
     item.textContent=ko?item.dataset.ko:item.dataset.en;
   }
   $('lang').textContent=ko?'English':'한국어';
+  $('pythonGuide').href = 'https://github.com/hajw1215-sketch/pii-guardrail-evals' +
+    (ko ? '/blob/main/README.ko.md#python으로-같은-예제-실행하기' : '#run-the-same-check-in-python');
   $('title').textContent=archived?t('Benchmark reports','벤치마크 보고서'):t('Compare detection rules','탐지 규칙 비교');
   $('intro').textContent=archived?t('Saved Python results on synthetic examples.','Python으로 합성 데이터를 비교한 저장 결과입니다.'):
     t('Edit either regex or a test case to see what changes. Check Expected for text that should match.',

@@ -123,6 +123,7 @@ function display(data) {
   $('export').disabled = false;
   $('status').className = fail?'fail':'pass';
   $('status').textContent = fail?t('FAIL','실패'):t('PASS','통과');
+  $('nextStep').hidden = archived || !dirty;
   $('charts').replaceChildren(chart(totals.false_positives,false),chart(totals.recall,true));
   $('counts').replaceChildren(...['new','fixed','persistent'].map(k=>node('span',
     (k==='new'?t('New errors','새 오류'):label(k))+' '+n(report[k].count))));
@@ -269,6 +270,8 @@ function layout() {
     item.textContent=ko?item.dataset.ko:item.dataset.en;
   }
   $('lang').textContent=ko?'English':'한국어';
+  $('pythonGuide').href = 'https://github.com/hajw1215-sketch/pii-guardrail-evals' +
+    (ko ? '/blob/main/README.ko.md#python으로-같은-예제-실행하기' : '#run-the-same-check-in-python');
   $('title').textContent=archived?t('Benchmark reports','벤치마크 보고서'):t('Compare detection rules','탐지 규칙 비교');
   $('intro').textContent=archived?t('Saved Python results on synthetic examples.','Python으로 합성 데이터를 비교한 저장 결과입니다.'):
     t('Edit either regex or a test case to see what changes. Check Expected for text that should match.',
