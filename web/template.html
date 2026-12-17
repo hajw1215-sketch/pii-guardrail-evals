@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>RedactDiff · Compare PII detection rules</title>
+<meta name="description" content="Edit two regex rules, test labeled examples locally and see what a detector change fixes or breaks.">
+<style>{{style.css}}</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <span class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#11604e"/><path d="M7 10h12M7 16h6M7 22h8M22 14v10M17 19h10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>RedactDiff</span>
+  <span class="version">v0.4.0</span>
+  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
+  <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
+</div></header>
+<main class="wrap">
+  <noscript>Enable JavaScript for the interactive playground.</noscript>
+  <div class="lead flex">
+    <div><h1 id="title"></h1><p id="intro"></p></div>
+    <button id="export" class="primary" disabled><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg><span data-ko="보고서 저장">Export report</span></button>
+  </div>
+  <section id="editor" class="panel">
+    <div class="flex">
+      <div class="line"><h2 data-ko="탐지 규칙">Detection rules</h2><span class="tag">JavaScript /u</span></div>
+      <div class="line"><select id="preset" aria-label="Sample rules"><option data-ko="지원 티켓">Support tickets</option><option data-ko="이메일 주소">Email addresses</option><option data-ko="연도와 카드번호">Years and cards</option></select><button id="reset" data-ko="초기화">Reset</button></div>
+    </div>
+    <div class="pair">
+      <label><span class="dot old"></span><span data-ko="변경 전">Before</span>
+        <input type="text" id="before" maxlength="512" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </label>
+      <label><span class="dot now"></span><span data-ko="변경 후">After</span>
+        <input type="text" id="after" maxlength="512" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </label>
+    </div>
+    <div class="flex note"><span data-ko="슬래시 없이 정규식을 입력하세요. 대소문자를 구분하며, 수정 즉시 다시 검사합니다.">Enter a pattern without slashes. Matches are case-sensitive and update as you type.</span>
+      <label class="line"><input type="checkbox" id="strict"><span data-ko="새 오류가 하나라도 있으면 실패">Fail on any new error</span></label>
+    </div>
+  </section>
+  <section id="archive" hidden class="panel">
+    <div class="line" id="views"><button data-ko="카드번호">Card numbers</button><button data-ko="주민등록번호">Korean IDs</button><button data-ko="사용자 규칙">Custom rules</button></div>
+    <p id="summary"></p><code id="command"></code>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="comparison" class="panel">
+    <div class="flex"><div class="line"><h2 data-ko="비교 결과">Comparison</h2><strong id="status" role="status"></strong></div>
+    <div id="counts" class="line"></div></div>
+    <div id="charts" class="pair"></div>
+    <p id="decision"></p>
+    <details id="groups"><summary data-ko="그룹별 오탐률과 탐지율">Group rates and recall</summary>
+      <div class="scroll"><table><thead><tr><th data-ko="그룹">Group</th><th data-ko="음성">Negatives</th><th data-ko="오탐률">False positive rate</th><th data-ko="양성">Positives</th><th data-ko="탐지율">Recall</th></tr></thead><tbody id="rates"></tbody></table></div>
+      <div id="sampleIds"></div>
+    </details>
+  </section>
+  <section class="panel" id="casePanel">
+    <div class="flex inset"><div class="line"><h2 data-ko="테스트 사례">Test cases</h2><span class="tag" id="total"></span></div>
+      <div class="line"><button id="import" data-ko="JSONL 가져오기">Import JSONL</button><button id="add" data-ko="＋ 사례 추가">＋ Add case</button></div>
+    </div>
+    <div class="flex inset filters">
+      <div id="filters" class="line">
+        <button value="all" data-ko="전체">All</button>
+        <button value="new" data-ko="새 오류">New errors</button>
+        <button value="fixed" data-ko="해결">Fixed</button>
+        <button value="persistent" data-ko="남은 오류">Still wrong</button>
+      </div>
+      <select id="group" aria-label="Group filter"></select>
+    </div>
+    <div class="scroll"><table id="matrix"><thead><tr><th data-ko="입력 문장">Test input</th><th data-ko="정답">Expected</th><th data-ko="변경 전">Before</th><th data-ko="변경 후">After</th><th data-ko="결과">Outcome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="pages" class="line"><button id="prev" data-ko="이전">Previous</button><span id="page"></span><button id="next" data-ko="다음">Next</button></div>
+  </section>
+  <footer class="flex"><span data-ko="브라우저 안에서만 처리합니다. 새로고침하면 입력이 사라집니다.">Runs locally in this tab. Reloading clears your edits.</span>
+    <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
+  </footer>
+</main>
+<dialog id="io">
+  <div class="flex"><h2 data-ko="테스트 사례 가져오기">Import test cases</h2><button class="close" aria-label="Close">×</button></div>
+  <p data-ko="한 줄에 JSON 객체 하나씩 붙여넣거나 UTF-8 파일을 선택하세요. 가져오면 현재 사례를 교체하며 규칙은 그대로 유지합니다.">Paste one JSON object per line or load a UTF-8 file. Import replaces the cases and keeps both rules.</p>
+  <p data-ko="최대 1,000행, 1MB, 문장당 4,096자입니다. ID와 그룹에는 개인정보를 넣지 마세요.">Up to 1,000 rows, 1 MB and 4,096 characters per input. Use non-identifying IDs and groups.</p>
+  <input type="file" id="file" accept=".jsonl,.ndjson,.txt">
+  <textarea spellcheck="false" id="source" aria-label="JSONL" placeholder='{"id":"case-1","group":"support","text":"TKT-123456","expected":true}'></textarea>
+  <p id="warning" role="alert"></p>
+  <div class="flex"><button id="fill" data-ko="현재 사례 불러오기">Load current cases</button><button id="apply" class="primary" data-ko="사례 교체">Replace cases</button></div>
+</dialog>
+<dialog id="download">
+  <div class="flex"><h2 data-ko="보고서 저장">Export report</h2><button class="close" aria-label="Close">×</button></div>
+  <p data-ko="그룹별 통계와 오류·해결 사례의 ID를 포함합니다. 문장 원문과 정규식은 제외합니다.">Includes group counts and case IDs for errors and fixes. Input text and regex rules are excluded.</p>
+  <div class="line"><button class="primary" id="json">JSON</button><button id="md">Markdown</button></div>
+</dialog>
+<script id="reports" type="application/json">{{reports}}</script>
+<script id="worker" type="text/plain">{{engine.js}}</script>
+<script>
+{{data.js}}
+{{app.js}}
+</script>
+</body></html>

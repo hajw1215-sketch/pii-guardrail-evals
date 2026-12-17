@@ -1,6 +1,6 @@
 [project]
 name = "llm-guardrail"
-version = "0.3.0"
+version = "0.4.0"
 description = "An inline PII/secret guardrail for a LiteLLM gateway, and the false-positive measurements that decided how it behaves."
 requires-python = ">=3.10"
 dependencies = []
@@ -8,6 +8,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 llm = ["openai>=1.40"]
+presidio = ["presidio-analyzer>=2.2.0,<3"]
 # 게이트웨이에 실제로 붙여 쓸 때. 없으면 tests/_localstub 이 끼워진다.
 proxy = ["litellm[proxy]>=1.100.4", "fastapi>=0.110"]
 

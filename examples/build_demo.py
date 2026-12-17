@@ -21,11 +21,12 @@ def main() -> None:
     ]
     data = [json.loads(render(report, "json")) for report in reports]
     page = ROOT / "docs/index.html"
-    start, end = '<script id="reports" type="application/json">', "</script>"
-    head, rest = page.read_text(encoding="utf-8").split(start, 1)
-    _, tail = rest.split(end, 1)
     encoded = json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")
-    page.write_text(head + start + encoded + end + tail, encoding="utf-8")
+    web = ROOT / "web"
+    html = (web / "template.html").read_text(encoding="utf-8")
+    for name in ("style.css", "engine.js", "data.js", "app.js"):
+        html = html.replace("{{" + name + "}}", (web / name).read_text(encoding="utf-8"))
+    page.write_text(html.replace("{{reports}}", encoded), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
