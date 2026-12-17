@@ -1,7 +1,7 @@
 [project]
 name = "pii-guardrail-evals"
 version = "0.1.0"
-description = "Reproducible false-positive / recall measurements for an inline LLM-gateway PII guardrail, plus a regex-vs-LLM grader comparison."
+description = "RedactDiff compares PII detectors on labeled examples and flags regressions in CI."
 requires-python = ">=3.10"
 dependencies = []
 
@@ -11,3 +11,10 @@ llm = ["openai>=1.40"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["guardrail_evals"]

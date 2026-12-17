@@ -1,0 +1,5 @@
+{"id":"ticket-01","group":"support","text":"Please check TKT-123456.","expected":true}
+{"id":"date-01","group":"support","text":"Build date 240601","expected":false}
+{"id":"price-01","group":"support","text":"Total 123456 KRW","expected":false}
+{"id":"ticket-02","group":"support","text":"TKT-654321 is open.","expected":true}
+{"id":"plain-01","group":"support","text":"Order shipped.","expected":false}

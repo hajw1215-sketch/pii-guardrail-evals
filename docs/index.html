@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedactDiff · Compare PII detectors</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182932;background:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;padding:32px 34px;margin:auto}
+header,nav,.title,.metric,.results,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{font-size:22px;font-weight:740;letter-spacing:-.8px}
+header small{font:13px monospace;letter-spacing:0;color:#586969;margin-left:auto}
+nav{margin:23px 0 18px;gap:8px}
+button{font:inherit;cursor:pointer;font-size:14px;font-weight:550;border:1px solid #cfd9d6;padding:8px 16px;border-radius:22px;background:white;color:#284039}
+button[aria-pressed=true]{background:#163b36;color:#fff;border-color:#163b36}
+button:hover{border-color:#0d856c}
+article{background:#fff;border:1px solid #d5dfdc;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #153e3406}
+section{padding:24px 28px}
+.title{justify-content:space-between}
+h1{font-size:clamp(20px,3vw,25px);line-height:1.25;letter-spacing:-.7px;margin:0}
+#verdict{border-radius:6px;padding:5px 12px;letter-spacing:1px;background:#ddf6ec;color:#006249;font-size:14px}
+#verdict.fail{background:#ffe6e6;color:#ae2538}
+p{margin:8px 0 0;color:#53656c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+label,summary{font-size:14px;font-weight:600}
+.metric{font-size:24px;color:#68787d;font-variant-numeric:tabular-nums;letter-spacing:-1px;gap:12px;margin:2px 0}
+.metric b{font-size:32px;color:#183835}
+.metric .bad,.bad{color:#bc3042}
+.metric .better{color:#00775c}
+small{color:#5a6c72;font-size:13px}
+.results{background:#f8faf9;padding:16px 28px;gap:16px 32px;border-top:1px solid #dfe7e4}
+.results span{font-size:14px}
+.results b{font-variant-numeric:tabular-nums;margin-right:4px}
+details{padding:14px 28px;border-top:1px solid #dfe7e4}
+summary{cursor:pointer;color:#225d53}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums;margin:16px 0}
+td,th{border-bottom:1px solid #e3e7e5;padding:7px 0;overflow-wrap:anywhere}
+details p{overflow-wrap:anywhere;font-size:13px}
+footer{justify-content:space-between;margin:16px 1px;color:#586967;font-size:13px}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:690px){main{padding:18px 12px}.two{grid-template-columns:1fr;gap:14px}section,details,.results{padding:16px}button{padding:8px 11px}header small{margin-left:0}table{table-layout:fixed}td,th{padding-right:5px}}
+</style>
+<main>
+<header><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#086650"/><path d="M6 9h10M6 14h5M6 19h6M19 13v8M15 17h8" stroke="white" stroke-width="2.3" stroke-linecap="round"/></svg>RedactDiff <small>PII detector comparison</small></header>
+<nav aria-label="Example reports"><button aria-pressed="true">Card numbers</button><button aria-pressed="false">Korean IDs</button><button aria-pressed="false">Custom rules</button></nav>
+<article aria-live="polite">
+<section>
+<div class="title"><h1 id="heading"></h1><strong id="verdict"></strong></div>
+<p id="caption"></p>
+<div class="two" id="metrics"></div>
+</section>
+<div class="results" id="counts"></div>
+<details><summary>Group results and example IDs</summary>
+<table><thead><tr><th>Group</th><th>False positive rate</th><th>Recall</th></tr></thead><tbody></tbody></table>
+<div id="ids"></div></details>
+</article>
+<footer><code id="command"></code><span id="sample"></span></footer>
+<noscript>Enable JavaScript to compare the embedded synthetic results.</noscript>
+</main>
+<script id="reports" type="application/json">[{"status":"PASS","fail_on":"worse group rates","total":100000,"groups":{"years_row":{"false_positives":{"total":20000,"before":20000,"after":0},"recall":{"total":0,"before":0,"after":0}},"ports_row":{"false_positives":{"total":20000,"before":9710,"after":190},"recall":{"total":0,"before":0,"after":0}},"amounts_row":{"false_positives":{"total":20000,"before":20000,"after":387},"recall":{"total":0,"before":0,"after":0}},"sixteen_digit_blob":{"false_positives":{"total":20000,"before":20000,"after":367},"recall":{"total":0,"before":0,"after":0}},"valid_cards":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}}},"new":{"count":0,"ids":[]},"fixed":{"count":68766,"ids":["years_row-00001","years_row-00002","years_row-00003","years_row-00004","years_row-00005"]},"persistent":{"count":944,"ids":["ports_row-00143","ports_row-00186","ports_row-00192","ports_row-00232","ports_row-00242"]}},{"status":"FAIL","fail_on":"worse group rates","total":120000,"groups":{"random_13_digits":{"false_positives":{"total":20000,"before":310,"after":40},"recall":{"total":0,"before":0,"after":0}},"epoch_millis_2026":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"numeric_table_row":{"false_positives":{"total":20000,"before":338,"after":41},"recall":{"total":0,"before":0,"after":0}},"impossible_date_row":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"issued_before_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}},"issued_after_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":1943}}},"new":{"count":18057,"ids":["issued_after_2020_10-00003","issued_after_2020_10-00004","issued_after_2020_10-00005","issued_after_2020_10-00006","issued_after_2020_10-00007"]},"fixed":{"count":567,"ids":["random_13_digits-00099","random_13_digits-00283","random_13_digits-00284","random_13_digits-00354","random_13_digits-00606"]},"persistent":{"count":81,"ids":["random_13_digits-00673","random_13_digits-00762","random_13_digits-00985","random_13_digits-01273","random_13_digits-01866"]}},{"status":"PASS","fail_on":"worse group rates","total":5,"groups":{"support":{"false_positives":{"total":3,"before":2,"after":0},"recall":{"total":2,"before":2,"after":2}}},"new":{"count":0,"ids":[]},"fixed":{"count":2,"ids":["date-01","price-01"]},"persistent":{"count":0,"ids":[]}}]</script>
+<script>
+const reports=JSON.parse(document.getElementById('reports').textContent);
+const views=[
+  ['Are four years a card number?', 'The new rule keeps “2023 2024 2025 2026” visible and still catches every card in the test set.', 'years_row','Rows of four years','valid_cards','Synthetic 16-digit cards','--demo card'],
+  ['A stricter rule misses 18,057 IDs', 'Adding a legacy check digit cuts false alarms, but misses most IDs with randomized tails.', 'random_13_digits','Random 13-digit strings','issued_after_2020_10','IDs with randomized tails','--demo rrn'],
+  ['Detect tickets without masking dates', 'Require a TKT- prefix to keep six-digit dates and prices visible.', 'support','Dates, prices and plain text','support','Ticket IDs','--before examples.rules:old --after examples.rules:new --cases examples/cases.jsonl']
+];
+const el=id=>document.getElementById(id);
+const pct=(m,side)=>(100*m[side]/m.total).toFixed(2)+'%';
+const rate=m=>m.total ? pct(m,'before')+' → '+pct(m,'after') : 'N/A';
+const num=n=>n.toLocaleString('en-US');
+function metric(title,m,label,sign){
+  const change=Math.sign(m.after-m.before)*sign;
+  const style=change===0?'':change>0?'better':'bad';
+  return '<div><label>'+title+'</label><div class="metric">'+pct(m,'before')+' → <b class="'+style+'">'+pct(m,'after')+'</b></div><small>'+label+' · '+num(m.total)+'</small></div>';
+}
+function show(i){
+  const report=reports[i], g=report.groups;
+  const [title,caption,neg,noteNeg,pos,notePos,args]=views[i];
+  document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  el('heading').textContent=title;
+  el('verdict').textContent=report.status;
+  el('verdict').className=report.status.toLowerCase();
+  el('caption').textContent=caption;
+  el('metrics').innerHTML=metric('False positive rate',g[neg].false_positives,noteNeg,-1)+metric('Recall',g[pos].recall,notePos,1);
+  el('counts').replaceChildren();
+  el('ids').replaceChildren();
+  for(const [key,name] of [['new','new errors'],['fixed','fixed'],['persistent','still wrong']]){
+    const item=report[key], span=document.createElement('span');
+    span.innerHTML='<b>'+num(item.count)+'</b> '+name;
+    if(key==='new' && item.count)span.className='bad';
+    el('counts').append(span);
+    if(item.ids.length){
+      const p=document.createElement('p');
+      p.textContent=name+' · '+item.ids.join(', ');
+      el('ids').append(p);
+    }
+  }
+  const table=document.querySelector('tbody');
+  table.replaceChildren();
+  for(const [name,m] of Object.entries(g)){
+    const row=table.insertRow();
+    for(const text of [name,rate(m.false_positives),rate(m.recall)])row.insertCell().textContent=text;
+  }
+  el('command').textContent='python -m guardrail_evals diff '+args;
+  el('sample').textContent=num(report.total)+' synthetic cases';
+}
+document.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+</script>
+</html>

@@ -2,6 +2,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+.venv/
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+*.local.jsonl
 # LLM 비교 요약은 커밋한다(수치의 출처). --save-rows 로 만든 행 단위
 # 산출물은 합성 주민등록번호를 담으므로 로컬에만 둔다.
 results/llm_*_rows.json

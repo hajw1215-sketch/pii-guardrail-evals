@@ -1,0 +1,11 @@
+"""A small, illustrative change to a detector for synthetic ticket IDs."""
+
+import re
+
+
+def old(text: str) -> bool:
+    return bool(re.search(r"\b\d{6}\b", text))
+
+
+def new(text: str) -> bool:
+    return bool(re.search(r"\bTKT-\d{6}\b", text))
