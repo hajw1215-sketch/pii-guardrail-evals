@@ -16,6 +16,8 @@ The support team wants to mask ticket numbers while keeping dates and prices rea
 
 [Open all eight cases](https://hajw1215-sketch.github.io/pii-guardrail-evals/), select **New errors**, then click **Accept spaces after TKT**. Watch the verdict change from FAIL to PASS. No signup or installation. The browser evaluates the examples locally.
 
+[Follow the Python walkthrough on DEV](https://dev.to/_3c507e8a3e1e03e5f5ce5/a-regex-went-from-58-to-78-correct-and-started-missing-a-ticket-15em) to see how a score of 7/8 hides a new miss. You can reproduce it with the standard library.
+
 ## Run the same check in Python
 
 With Python 3.10+ and Git, run these commands. The example uses only the standard library.
@@ -53,3 +55,5 @@ The playground uses JavaScript regexes. Confirm behavior with the Python functio
 - [LiteLLM integration and known gaps](GUARDRAIL.md) · request, response and streaming hooks, credential blocking and test setup.
 - [Reproducible benchmarks](BENCHMARKS.md) · why a stricter check missed 18,057 synthetic IDs.
 - [Contributing](CONTRIBUTING.md) · [CI results](https://github.com/hajw1215-sketch/pii-guardrail-evals/actions/workflows/redactdiff.yml) · [Releases](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases) · [MIT license](LICENSE)
+
+For another case where a green check can mislead, [try ShareS](https://hajw1215-sketch.github.io/shares/). A kiosk shows the same price after a rejected update and a successful repair.
