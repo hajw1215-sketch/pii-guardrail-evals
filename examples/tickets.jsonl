@@ -1,0 +1,8 @@
+{"id":"case-1","group":"tickets","text":"Please check TKT-123456.","expected":true}
+{"id":"case-2","group":"tickets","text":"Build date 240601","expected":false}
+{"id":"case-3","group":"tickets","text":"Legacy ticket TKT 452891","expected":true}
+{"id":"case-4","group":"tickets","text":"Order total 123456 KRW","expected":false}
+{"id":"case-5","group":"tickets","text":"Reopen TKT-987654","expected":true}
+{"id":"case-6","group":"tickets","text":"Invoice no. 305199","expected":false}
+{"id":"case-7","group":"tickets","text":"TKT-442200 closed","expected":true}
+{"id":"case-8","group":"tickets","text":"No tickets found","expected":false}

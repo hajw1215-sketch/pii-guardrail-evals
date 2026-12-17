@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from guardrail_evals import detectors
 from guardrail_evals.diff import compare, demo_cases, read_cases
@@ -24,6 +25,8 @@ def main() -> None:
     encoded = json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")
     web = ROOT / "web"
     html = (web / "template.html").read_text(encoding="utf-8")
+    mark = (ROOT / "brand/mark.svg").read_text(encoding="utf-8").strip()
+    html = html.replace("{{icon}}", quote(mark)).replace("{{mark}}", mark)
     for name in ("style.css", "engine.js", "data.js", "app.js"):
         html = html.replace("{{" + name + "}}", (web / name).read_text(encoding="utf-8"))
     page.write_text(html.replace("{{reports}}", encoded), encoding="utf-8", newline="\n")

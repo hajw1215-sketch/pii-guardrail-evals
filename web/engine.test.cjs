@@ -12,6 +12,13 @@ const ticket = api.samples[0];
 const run = (cases, rules=ticket.rules, strict=false) =>
   api.evaluateRules({cases,rules,strict});
 
+test('the README and playground use the same eight ticket decisions', ()=>{
+  const rows=api.parseCases(read('../examples/tickets.jsonl'));
+  assert.deepEqual(structuredClone(rows), Array.from(ticket.rows,([text,expected],i)=>({
+    id:'case-'+(i+1), group:ticket.group, text, expected
+  })));
+});
+
 test('full ticket report agrees with the published Python example', ()=>{
   const reports = JSON.parse(read('../docs/index.html')
     .split('<script id="reports" type="application/json">')[1].split('</script>')[0]);
