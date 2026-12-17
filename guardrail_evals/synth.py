@@ -72,11 +72,44 @@ def numeric_table_row(rng: random.Random) -> str:
     return f"{rng.randint(100000, 999999)} {rng.randint(1000000, 9999999)}"
 
 
+def tool_result_log_line(rng: random.Random) -> str:
+    """A line the way a tool hands one back: log, JSON event, build output, ls -l.
+
+    This corpus exists because of a coverage change, not a detector change. The
+    guardrail used to inspect only `type == "text"` blocks, so `tool_result`
+    content was never scanned. Closing that gap means every line an agent's tools
+    return becomes input to the detectors -- and tool output is the most
+    digit-dense text in the whole workload. The cost of the fix is measured here.
+    """
+    ts = rng.randint(1_767_000_000_000, 1_798_000_000_000)   # epoch ms, 2026-2026
+    pid = rng.randint(1000, 99999)
+    kind = rng.randint(0, 5)
+    if kind == 0:
+        return (f'{{"ts":{ts},"level":"warn","pid":{pid},'
+                f'"conn":"10.0.{rng.randint(0,31)}.{rng.randint(1,254)}:{rng.randint(1024,65535)}",'
+                f'"bytes":{rng.randint(10**15, 10**16 - 1)}}}')
+    if kind == 1:
+        return (f'[{ts}] INFO worker={rng.randint(1, 32)} '
+                f'latency_ms={rng.randint(1, 99999)} trace={ts}')
+    if kind == 2:
+        return (f'-rw-r--r-- 1 app app {rng.randint(10**15, 10**16 - 1)} '
+                f'Dec {rng.randint(1, 28)} 0{rng.randint(1, 9)}:{rng.randint(10, 59)} core.{pid}')
+    if kind == 3:
+        return (f'{rng.randint(100000, 999999)} {rng.randint(1000000, 9999999)} '
+                f'{rng.randint(1000, 9999)} {rng.randint(1000, 9999)}')
+    if kind == 4:
+        return (f'ok {rng.randint(1000, 9999)} passed, 0 failed in '
+                f'{rng.randint(10, 999)}.{rng.randint(10, 99)}s (build {ts})')
+    return (f'GET /v1/items/{rng.randint(10**12, 10**13 - 1)} 200 '
+            f'{rng.randint(1, 999)}ms rid={ts}')
+
+
 RRN_NEGATIVE_GENERATORS = {
     "random_13_digits": random_13_digits,
     "epoch_millis_2026": epoch_millis_2026,
     "numeric_table_row": numeric_table_row,
     "impossible_date_row": impossible_date_row,
+    "tool_result_log_line": tool_result_log_line,
 }
 
 # ----------------------------- card positives/negatives ----------------------
@@ -131,6 +164,7 @@ CARD_NEGATIVE_GENERATORS = {
     "ports_row": ports_row,
     "amounts_row": amounts_row,
     "sixteen_digit_blob": sixteen_digit_blob,
+    "tool_result_log_line": tool_result_log_line,
 }
 
 # ----------------------------- context cases for the LLM comparison -----------

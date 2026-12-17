@@ -9,7 +9,7 @@ Two halves, and the second is why the first looks the way it does:
 
 | | |
 |---|---|
-| **`guardrails/`** | The guardrail. LiteLLM hooks that mask Korean national IDs, card numbers, phone numbers and emails across **request, response and streaming**, and block credentials before they leave. **56 tests.** |
+| **`guardrails/`** | The guardrail. LiteLLM hooks that mask Korean national IDs, card numbers, phone numbers and emails across **request, response and streaming**, and block credentials before they leave. **76 tests.** |
 | **`guardrail_evals/`, `bench/`** | The measurements. Synthetic corpora, 20,000 rows per negative category, that answer the question the guardrail owner actually has to answer. **22 tests.** |
 
 That question is not *"does it detect?"* It is **"how much legitimate work does it
@@ -28,10 +28,11 @@ measured instead of argued about.
 
 ```
 python -m pip install -e ".[dev]"                                       # evals only; no litellm needed
-python -m pytest -q                                    # 115 tests (56 guardrail + 22 evals + 37 RedactDiff)
-python tests/run_local.py                              # the 56 guardrail tests, standalone runner
+python -m pytest -q                                    # 135 tests (76 guardrail + 22 evals + 37 RedactDiff)
+python tests/run_local.py                              # the 76 guardrail tests, standalone runner
 python -m guardrail_evals.measure --n 20000 --seed 1   # regenerates results/measure.json byte-for-byte
-python -m guardrail_evals.mutate                       # proves the tests catch both failure directions
+python -m guardrail_evals.mutate                       # proves the evals tests catch both directions
+python tests/mutate_guardrails.py                      # same for the guardrail: 10 mutants, all caught
 python bench/bench_regex.py                            # detector comparison, deterministic, no network
 python -m guardrail_evals.llm_compare --model gpt-4o-mini --mode zero_shot   # OPENAI_API_KEY, ~$0.013
 ```
@@ -51,7 +52,7 @@ guardrail for real, `pip install -e ".[proxy]"`.
 | hook | mode | behaviour |
 |---|---|---|
 | `PIIMaskingGuardrail` | `pre_call`, `post_call`, streaming iterator | replaces matches with `[마스킹:<종류>]` in both directions |
-| `SecretBlockingGuardrail` | `pre_call` | 400 on a credential in the newest user message; redacts credentials found earlier in the history |
+| `SecretBlockingGuardrail` | `pre_call`, `post_call`, streaming iterator | 400 on a credential in the newest user message; redacts credentials found earlier in the history, in `system`, and in responses |
 
 Regex narrows the candidates; a function decides. That split is the whole design:
 
@@ -88,16 +89,54 @@ organisation — and then **re-measure**. Add your negative set to
 `bench/bench_regex.py` and read the false-positive rate off it. A test that only
 ever passes is worse than no test.
 
-## Known gaps in this implementation
+## Closing the three coverage gaps
 
-These are real and current, not hypothetical. They are visible in thirty seconds to
-anyone reading the source, so they are written down rather than left to be found:
+An earlier version of this README listed three paths the guardrail did not inspect.
+They were real, and they are closed as of 2026-12-17. What they were, and what the
+fix cost:
 
-- The Anthropic `/v1/messages` **top-level `system` field is not inspected.**
-- Only `type == "text"` content blocks are inspected. `image`, `document` and
-  `tool_result` blocks pass through.
-- Secret blocking is **`pre_call` only**, so responses are not inspected for
-  credentials. PII masking does cover responses and streaming.
+| gap | was | now |
+|---|---|---|
+| Anthropic `/v1/messages` top-level `system` | not inspected at all | masked (PII) / **redacted, not blocked** (secrets) |
+| content blocks other than `type == "text"` | `tool_result` and `document` text passed straight through | both walked recursively |
+| secret blocking on responses | `pre_call` only | `post_call` **and** the streaming iterator, redacting |
+
+Two of those were the same gap in two files, so the walk now lives once in
+`guardrails/_textscan.py` and both guardrails call it. Duplicating security logic
+across two modules is how one of them stays broken after the other is fixed.
+
+**`system` is redacted, not blocked.** It sits outside `messages` and the client
+re-sends it every turn, so the user cannot edit it between turns. Blocking there
+would recreate exactly the unrecoverable conversation described in §3 below.
+
+**Responses are redacted, not blocked**, for the same reason: the response already
+exists, so a 400 gives the user nothing to fix.
+
+**What the coverage cost.** Scanning `tool_result` means every line an agent's tools
+return becomes detector input, and tool output is the most digit-dense text in the
+workload. Measured on 20,000 generated tool-output lines (`tool_result_log_line`):
+
+| detector | false positives on tool output |
+|---|---|
+| the old shape-only RRN pattern (v1) | **38.35 %** |
+| production RRN (v2) | **0.44 %** |
+| the old "any 16 digits" card rule (v1) | **50.12 %** |
+| production card (v2, BIN + Luhn) | **0.60 %** |
+
+Counting a line as damaged when **either** detector fires, that is **1.04 %** of tool
+output — about one line in a hundred. It is affordable only because the detector work
+in Part II landed first: on the v1 patterns the same coverage change would have
+mangled **70.93 %** of tool output, seven lines in ten. Both figures are in
+`results/measure.json` under `combined_on_tool_output`.
+
+## What is still not covered
+
+- `image` and base64 `document` attachments. Running regex over base64 bytes costs
+  time and detects nothing useful; PII inside an attachment is out of scope, and
+  saying so is more honest than a check that cannot work.
+- In streaming, a match with no length bound (an email, a JWT) that straddles a
+  chunk boundary beyond the walk-back limit of 256 characters can have its prefix
+  emitted. Inside that limit it is pinned by tests.
 - Regex cannot find an unlabelled confidential document, or a variant with the
   wrong digit count.
 
@@ -110,7 +149,8 @@ running gateway.
 
 ## Relationship to the guardrail's own tests
 
-The 56 tests in `tests/test_pii_*.py` and `tests/test_secret_blocking.py` answer
+The 76 tests in `tests/test_pii_*.py`, `tests/test_secret_blocking.py` and
+`tests/test_coverage_gaps.py` answer
 *"does the pipeline work?"* — masking across request, response and streaming, the
 hook's handling of the message array, the Anthropic `/v1/messages` path. They cannot
 answer *"how often is the detector wrong?"*, because a few dozen hand-picked
@@ -142,11 +182,11 @@ the file it came from with it.
 
 Three variants, same positives, four work-shaped negative corpora (20,000 rows each):
 
-| detector | random 13-digit | epoch ms (2026) | `6d 7d` table row | impossible date | recall, issued < 2020-10 | recall, issued ≥ 2020-10 |
-|---|---|---|---|---|---|---|
-| v1 shape only (`\d{6}[- ]?[1-4]\d{6}`) | **39.77 %** | **39.67 %** | **44.55 %** | **100.00 %** | 100 % | 100 % |
-| v2 + calendar-date validity | 1.55 % | 0.00 % | 1.69 % | **0.00 %** | 100 % | 100 % |
-| v3 + legacy check digit | 0.20 % | 0.00 % | 0.20 % | 0.00 % | 100 % | **9.71 %** |
+| detector | random 13-digit | epoch ms (2026) | `6d 7d` table row | impossible date | tool output | recall, issued < 2020-10 | recall, issued ≥ 2020-10 |
+|---|---|---|---|---|---|---|---|
+| v1 shape only (`\d{6}[- ]?[1-4]\d{6}`) | **39.77 %** | **39.67 %** | **44.55 %** | **100.00 %** | **38.35 %** | 100 % | 100 % |
+| v2 + calendar-date validity | 1.55 % | 0.00 % | 1.69 % | **0.00 %** | 0.44 % | 100 % | 100 % |
+| v3 + legacy check digit | 0.20 % | 0.00 % | 0.20 % | 0.00 % | 0.04 % | 100 % | **9.71 %** |
 
 An epoch-millisecond timestamp in 2026 is thirteen digits whose seventh is often
 1–4. That is not an edge case; it is what a log line looks like.
@@ -182,10 +222,10 @@ back.
 
 ## 2. Card numbers — change the acceptance criterion, don't loosen it
 
-| detector | years row | ports row | amounts row | 16-digit blob | recall on valid cards |
-|---|---|---|---|---|---|
-| v1 any 16 digits | 100 % | 48.55 % | 100 % | 100 % | 100 % |
-| v2 BIN prefix + one separator + Luhn | 0.00 % | 0.95 % | 1.94 % | 1.83 % | 100 % |
+| detector | years row | ports row | amounts row | 16-digit blob | tool output | recall on valid cards |
+|---|---|---|---|---|---|---|
+| v1 any 16 digits | 100 % | 48.55 % | 100 % | 100 % | 50.12 % | 100 % |
+| v2 BIN prefix + one separator + Luhn | 0.00 % | 0.95 % | 1.94 % | 1.83 % | 0.60 % | 100 % |
 
 The acceptance criterion moved from *"mask anything that looks like 16 digits"* to
 *"mask valid card formats"*. That is not a weaker rule; it is the removal of a
@@ -274,7 +314,8 @@ the patterns it finds back into regex, costs nothing on the user path.
 
 ```
 guardrails/pii_masking.py         PII masking hook: request, response, streaming
-guardrails/secret_blocking.py     credential blocking hook: newest message vs history
+guardrails/secret_blocking.py     credential blocking hook: newest message vs history vs response
+guardrails/_textscan.py           shared: content walk, stream split, response accessors
 guardrail_evals/detectors.py      rrn_v1..v3, card_v1..v2, detect_secrets / redact_secrets
 guardrail_evals/history_guard.py  process_messages (+ the buggy original, for the mutation test)
 guardrail_evals/synth.py          generators: valid IDs / cards, work-shaped negatives
@@ -285,7 +326,9 @@ bench/                            detector comparison + its own 23 tests
 tests/test_pii_masking.py         20 tests      tests/test_pii_streaming.py           10
 tests/test_pii_streaming_anthropic.py  7        tests/test_secret_blocking.py         19
 tests/test_detectors.py            9 tests      tests/test_history_guard.py           13
-tests/run_local.py                standalone runner for the 56 guardrail tests
+tests/test_coverage_gaps.py       20 tests  (the three gaps above)
+tests/mutate_guardrails.py        breaks the guardrail 10 ways to check the tests notice
+tests/run_local.py                standalone runner for the 76 guardrail tests
 tests/_localstub/                 minimal litellm/fastapi stubs, so pytest runs anywhere
 conftest.py                       injects those stubs when litellm is absent
 docs/가드레일_측정기록.md           measurement log and the reasoning behind each decision

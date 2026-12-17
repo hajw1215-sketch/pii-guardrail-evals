@@ -49,6 +49,16 @@ def run(n: int, seed: int) -> dict:
         rng2 = random.Random(seed)
         row["recall_valid_cards"] = rate(sum(1 for _ in range(n) if f(synth.card_positive(rng2))), n)
         out["card"][det] = row
+
+    # 커버리지 질문: 도구 출력 한 줄이 **둘 중 하나라도** 걸릴 확률.
+    # tool_result 를 검사하기 시작하면 이 비율이 에이전트 작업 전체에 적용된다.
+    out["combined_on_tool_output"] = {}
+    for label, (r, c) in (("v1", ("rrn_v1", "card_v1")), ("v2", ("rrn_v2", "card_v2"))):
+        fr, fc = DETECTORS[r], DETECTORS[c]
+        rng2 = random.Random(seed)
+        rows = [synth.tool_result_log_line(rng2) for _ in range(n)]
+        hits = sum(1 for t in rows if fr(t) or fc(t))
+        out["combined_on_tool_output"][label] = rate(hits, n)
     return out
 
 

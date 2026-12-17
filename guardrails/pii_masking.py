@@ -18,6 +18,8 @@ from litellm.caching.caching import DualCache
 from litellm.integrations.custom_guardrail import CustomGuardrail
 from litellm.proxy._types import UserAPIKeyAuth
 
+from ._textscan import stream_split, text_slots, transform_texts
+
 # 순서 중요: 자릿수가 긴 패턴(주민번호 13자리)을 카드번호(16자리)보다 먼저 검사
 PII_PATTERNS = [
     # 카드번호: BIN 접두(Visa/Master/Amex/Discover) + 구분자 일치(역참조) + 개행 제외.
@@ -53,54 +55,16 @@ MAX_WALK_BACK = 256
 def _stream_split(buf: str) -> tuple[str, str]:
     """스트리밍 버퍼를 (지금 내보낼 마스킹된 텍스트, 계속 보류할 원문)으로 나눈다.
 
-    규칙 두 가지만 지키면 유출도, 조각남도 없다.
-
-    ① **꼬리 근처에서 끝나는 매치는 미룬다.**
-       "manager@company.co" 는 그 자체로 이메일로 완성돼 보이지만 다음 조각에
-       ".kr" 이 더 붙을 수 있다. 여기서 치환하면 "[마스킹:이메일].kr" 이 되어
-       도메인 꼬리가 노출된다(실제 발생). 끝에서 TAIL_HOLD 안에 끝나는 매치는
-       아직 자라는 중일 수 있으므로 보류한다.
-    ② **매치를 가로지르는 위치에서는 자르지 않는다.**
-       자를 위치가 어떤 매치의 중간이면 그 매치 시작 전으로 물러난다. 안 그러면
-       앞부분("1234 5678 ")만 마스킹 없이 나가서 유출된다. 뒤로 물러나는 것은
-       항상 안전하다(내보내지 않으므로).
-
-    자른 뒤에는 비스트리밍과 **같은 함수** mask_text 를 그대로 적용한다.
-    그래서 "스트리밍 결과 == 비스트리밍 결과" 불변식이 성립한다.
+    알고리즘과 그 근거는 `_textscan.stream_split` 에 있다. 비밀값 차단 쪽도
+    스트리밍 응답을 치환하려면 같은 로직이 필요해서 공용으로 뺐다.
     """
-    limit = len(buf) - TAIL_HOLD          # 이 위치 이후에 끝나는 매치는 미룸(①)
-    if limit <= 0:
-        return "", buf
-
-    spans = [(m.start(), m.end())
-             for _, pattern in PII_PATTERNS for m in pattern.finditer(buf)]
-
-    cut = limit
-    for st, en in spans:
-        if en > limit:
-            cut = min(cut, st)            # ①
-
-    # ② 매치를 가로지르면 그 앞으로 물러난다 (물러난 뒤 또 걸릴 수 있어 반복)
-    changed = True
-    while changed and cut > 0:
-        changed = False
-        for st, en in spans:
-            if st < cut < en:
-                cut = st
-                changed = True
-    if cut <= 0:
-        return "", buf
-
-    # 이메일처럼 공백 없이 이어지는 토큰 중간에서 자르지 않도록 추가로 물러남
-    walked = 0
-    while cut > 0 and walked < MAX_WALK_BACK and EMAIL_CHARS.match(buf[cut - 1]):
-        cut -= 1
-        walked += 1
-    if cut <= 0:
-        return "", buf
-
-    masked, _ = mask_text(buf[:cut])
-    return masked, buf[cut:]
+    return stream_split(
+        buf,
+        [pattern for _, pattern in PII_PATTERNS],
+        lambda t: mask_text(t)[0],
+        TAIL_HOLD,
+        EMAIL_CHARS,
+    )
 
 
 def _luhn16(value: str) -> bool:
@@ -189,20 +153,29 @@ def mask_text(text: str) -> tuple[str, dict]:
 
 
 def _mask_message_content(message: dict) -> dict:
-    """메시지 content(문자열 또는 블록 리스트)를 마스킹."""
-    content = message.get("content")
+    """메시지의 검사 대상 텍스트를 전부 마스킹하고 합계를 돌려준다.
+
+    예전에는 `content` 가 문자열이거나 `type == "text"` 블록일 때만 봤다.
+    그래서 `tool_result` 안의 텍스트가 그대로 나갔다 — 에이전트가 도구로 읽어
+    온 파일·로그가 정확히 그 경로다. 탐색은 `_textscan.text_slots` 가 한다.
+    """
     total: dict = {}
-    if isinstance(content, str):
-        masked, counts = mask_text(content)
-        message["content"] = masked
-        total = counts
-    elif isinstance(content, list):
-        for block in content:
-            if isinstance(block, dict) and block.get("type") == "text":
-                masked, counts = mask_text(block.get("text", ""))
-                block["text"] = masked
-                for k, v in counts.items():
-                    total[k] = total.get(k, 0) + v
+    for counts in transform_texts(message, "content", mask_text):
+        for k, v in counts.items():
+            total[k] = total.get(k, 0) + v
+    return total
+
+
+def _mask_system_field(data: dict) -> dict:
+    """Anthropic `/v1/messages` 의 최상위 `system` 필드를 마스킹한다.
+
+    `system` 은 `messages` 배열 밖에 있어서 메시지 순회로는 닿지 않는다.
+    문자열과 블록 리스트 두 형식을 모두 쓴다.
+    """
+    total: dict = {}
+    for counts in transform_texts(data, "system", mask_text):
+        for k, v in counts.items():
+            total[k] = total.get(k, 0) + v
     return total
 
 
@@ -256,6 +229,8 @@ class PIIMaskingGuardrail(CustomGuardrail):
             counts = _mask_message_content(message)
             for k, v in counts.items():
                 total[k] = total.get(k, 0) + v
+        for k, v in _mask_system_field(data).items():
+            total[k] = total.get(k, 0) + v
 
         if total:
             summary = ", ".join(f"{k} {v}건" for k, v in total.items())

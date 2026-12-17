@@ -40,6 +40,7 @@ GUARDRAIL_TESTS = (
     "test_pii_streaming.py",
     "test_pii_streaming_anthropic.py",
     "test_secret_blocking.py",
+    "test_coverage_gaps.py",
 )
 
 

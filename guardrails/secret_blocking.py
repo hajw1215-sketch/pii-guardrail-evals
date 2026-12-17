@@ -25,17 +25,29 @@
 기밀 키워드(대외비 등)도 같은 규칙을 따릅니다.
 키워드 목록은 아래 CONFIDENTIAL_KEYWORDS를 편집하면 됩니다.
 
-## 알려진 미처리 경로
+## 최상위 system 필드는 차단이 아니라 치환
 
-- Anthropic `/v1/messages` 의 최상위 `system` 필드는 검사하지 않습니다.
-- `image`·`document`·`tool_result` 블록은 검사하지 않습니다(`type == "text"` 만).
-- 응답은 검사하지 않습니다(`pre_call` 전용).
+Anthropic `/v1/messages` 의 `system` 은 `messages` 밖에 있고, **사용자가 턴마다
+고칠 수 있는 입력이 아닙니다** — 클라이언트(IDE 확장·CLI)가 매 요청 실어 보냅니다.
+그래서 여기서 400 을 내면 이력 차단과 똑같이 복구 불가능한 대화가 됩니다.
+위와 같은 이유로 **치환 후 통과**시킵니다.
 
-(보안요건_테스트리포트.md 9.10절에 잔여 항목으로 기록)
+## 응답도 검사합니다
+
+모델이 인증정보를 되풀이해 내보낼 수 있고(입력 에코, 학습된 형태 생성), 도구
+결과가 응답에 섞여 나올 수도 있습니다. 비스트리밍·스트리밍 모두 **치환**합니다.
+응답은 이미 생성된 뒤이므로 차단해 봐야 사용자가 고칠 것이 없습니다.
+
+## 남은 미처리 경로
+
+- `image` 와 base64 `document` 의 첨부 바이트열은 검사하지 않습니다.
+- 스트리밍에서 길이 상한이 없는 JWT 가 조각 경계에 걸리면 앞부분이 먼저 나갈 수
+  있습니다(`_textscan.stream_split` 의 보류 한계).
 """
 
+import copy
 import re
-from typing import Literal, Optional, Union
+from typing import Any, AsyncGenerator, Literal, Optional, Union
 
 from fastapi import HTTPException
 
@@ -43,6 +55,17 @@ from litellm._logging import verbose_proxy_logger
 from litellm.caching.caching import DualCache
 from litellm.integrations.custom_guardrail import CustomGuardrail
 from litellm.proxy._types import UserAPIKeyAuth
+
+from ._textscan import (
+    can_carry_text,
+    chunk_text,
+    collect_texts,
+    is_final,
+    set_chunk_text,
+    stream_split,
+    transform_response,
+    transform_texts,
+)
 
 SECRET_PATTERNS = [
     # sk- 로 시작하는 API 키 (Anthropic, OpenAI, 그리고 우리 게이트웨이 가상 키 포함 —
@@ -61,6 +84,25 @@ CONFIDENTIAL_KEYWORDS = [
     "사내기밀",
     "COMPANY CONFIDENTIAL",
 ]
+
+
+# 스트리밍에서 보류할 꼬리 길이(문자). 가장 긴 고정 길이 패턴은 PEM 머리말
+# "-----BEGIN ENCRYPTED PRIVATE KEY-----"(37자)이므로 그보다 충분히 커야 한다.
+TAIL_HOLD = 64
+# 공백 없이 이어지는 토큰(키·토큰 형태) 중간에서 자르지 않도록 뒤로 물러날 때
+# 쓰는 문자 집합.
+SECRET_CHARS = re.compile(r"[A-Za-z0-9._\-]")
+
+
+def _stream_split(buf: str) -> tuple[str, str]:
+    """스트리밍 버퍼를 (내보낼 치환된 텍스트, 보류할 원문)으로 나눈다."""
+    return stream_split(
+        buf,
+        [pattern for _, pattern in SECRET_PATTERNS],
+        lambda t: redact_secrets(t)[0],
+        TAIL_HOLD,
+        SECRET_CHARS,
+    )
 
 
 def detect_secrets(text: str) -> list[str]:
@@ -94,34 +136,20 @@ def redact_secrets(text: str) -> tuple[str, list[str]]:
 
 
 def _message_texts(message: dict) -> list[str]:
-    """한 메시지에서 검사 대상 텍스트를 뽑는다."""
-    texts: list[str] = []
-    content = message.get("content")
-    if isinstance(content, str):
-        texts.append(content)
-    elif isinstance(content, list):
-        for block in content:
-            if isinstance(block, dict) and block.get("type") == "text":
-                texts.append(block.get("text", ""))
-    return texts
+    """한 메시지에서 검사 대상 텍스트를 뽑는다.
+
+    예전에는 `type == "text"` 블록만 봤다. 그래서 `tool_result` 안의 텍스트가
+    검사 없이 지나갔다 — 빌드 로그를 도구로 읽어 오면 정확히 그 경로다.
+    탐색은 `_textscan.text_slots` 가 한다.
+    """
+    return collect_texts(message, "content")
 
 
 def _redact_message(message: dict) -> list[str]:
     """메시지 내용을 제자리에서 치환하고 탐지 라벨을 반환."""
     found: list[str] = []
-    content = message.get("content")
-    if isinstance(content, str):
-        new, labels = redact_secrets(content)
-        if labels:
-            message["content"] = new
-            found.extend(labels)
-    elif isinstance(content, list):
-        for block in content:
-            if isinstance(block, dict) and block.get("type") == "text":
-                new, labels = redact_secrets(block.get("text", ""))
-                if labels:
-                    block["text"] = new
-                    found.extend(labels)
+    for labels in transform_texts(message, "content", redact_secrets):
+        found.extend(labels)
     return found
 
 
@@ -185,6 +213,10 @@ class SecretBlockingGuardrail(CustomGuardrail):
         """새 입력의 인증정보/기밀 키워드는 차단하고, 이력의 것은 마스킹한다."""
         blocked, redacted = process_messages(data.get("messages", []))
 
+        # 최상위 `system` 은 사용자가 턴마다 고칠 수 없으므로 차단이 아니라 치환.
+        for labels in transform_texts(data, "system", redact_secrets):
+            redacted.extend(labels)
+
         if redacted:
             verbose_proxy_logger.warning(
                 "[Secret-Guardrail] 이력에서 마스킹: %s (대화는 계속 진행)",
@@ -208,3 +240,96 @@ class SecretBlockingGuardrail(CustomGuardrail):
                 },
             )
         return data
+
+    async def async_post_call_success_hook(
+        self,
+        data: dict,
+        user_api_key_dict: UserAPIKeyAuth,
+        response,
+    ):
+        """응답에 섞인 인증정보를 치환한다(차단하지 않는다).
+
+        응답은 이미 생성된 뒤라 400 을 내도 사용자가 고칠 것이 없다. 그래서
+        차단이 아니라 치환이다. OpenAI 형식과 Anthropic 형식을 모두 본다 —
+        Claude Code 는 전부 `/v1/messages` 라, 한쪽만 처리하면 실사용 경로에서
+        아무 일도 일어나지 않는다.
+        """
+        try:
+            found: list[str] = []
+            for labels in transform_response(response, redact_secrets):
+                found.extend(labels)
+            if found:
+                verbose_proxy_logger.warning(
+                    "[Secret-Guardrail][post_call] 응답에서 치환: %s",
+                    ", ".join(sorted(set(found))),
+                )
+        except Exception as exc:   # 응답 경로에서 예외로 호출을 깨뜨리지 않는다
+            verbose_proxy_logger.warning(
+                "[Secret-Guardrail][post_call] 치환 중 예외: %s", exc
+            )
+        return response
+
+    async def async_post_call_streaming_iterator_hook(
+        self,
+        user_api_key_dict: UserAPIKeyAuth,
+        response: Any,
+        request_data: dict,
+    ) -> AsyncGenerator[Any, None]:
+        """스트리밍 응답에서 인증정보를 치환한다.
+
+        PII 마스킹과 같은 보류 방식이다(`_textscan.stream_split`). 조각 경계에
+        걸친 키가 앞부분만 먼저 나가지 않도록 꼬리를 보류했다가, 패턴이 완성될
+        수 없게 된 만큼만 내보낸다.
+        """
+        buffer = ""      # 아직 내보내지 않은 꼬리
+        emitted = ""     # 로그 집계용
+        last = None
+        carrier = None   # 텍스트를 실을 수 있었던 마지막 조각(복제용 틀)
+        try:
+            async for chunk in response:
+                last = chunk
+                text = chunk_text(chunk)
+                carries = can_carry_text(chunk)
+                if carries:
+                    carrier = chunk
+                if text:
+                    buffer += text
+
+                if is_final(chunk):
+                    out, buffer = redact_secrets(buffer)[0], ""
+                else:
+                    out, buffer = _stream_split(buffer)
+
+                if carries:
+                    set_chunk_text(chunk, out)
+                    emitted += out
+                    yield chunk
+                else:
+                    # 텍스트를 못 싣는 조각인데 내보낼 글이 남았다면 앞서 본
+                    # 텍스트 조각을 복제해 **먼저** 흘려보낸다. 안 그러면 응답
+                    # 끝부분이 조용히 사라진다.
+                    if out and carrier is not None:
+                        extra = copy.deepcopy(carrier)
+                        set_chunk_text(extra, out)
+                        emitted += out
+                        yield extra
+                    yield chunk
+
+            if buffer:
+                src = carrier if carrier is not None else last
+                if src is not None:
+                    tail_text, _ = redact_secrets(buffer)
+                    tail = copy.deepcopy(src)
+                    set_chunk_text(tail, tail_text)
+                    emitted += tail_text
+                    yield tail
+        finally:
+            labels = sorted({
+                label for label, _ in SECRET_PATTERNS
+                if f"[차단:{label}]" in emitted
+            })
+            if labels:
+                verbose_proxy_logger.warning(
+                    "[Secret-Guardrail][stream] 스트리밍 응답에서 치환: %s",
+                    ", ".join(labels),
+                )

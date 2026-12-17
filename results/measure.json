@@ -7,6 +7,7 @@
       "fp_epoch_millis_2026": 39.67,
       "fp_numeric_table_row": 44.55,
       "fp_impossible_date_row": 100.0,
+      "fp_tool_result_log_line": 38.35,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 100.0
     },
@@ -15,6 +16,7 @@
       "fp_epoch_millis_2026": 0.0,
       "fp_numeric_table_row": 1.69,
       "fp_impossible_date_row": 0.0,
+      "fp_tool_result_log_line": 0.44,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 100.0
     },
@@ -23,6 +25,7 @@
       "fp_epoch_millis_2026": 0.0,
       "fp_numeric_table_row": 0.2,
       "fp_impossible_date_row": 0.0,
+      "fp_tool_result_log_line": 0.04,
       "recall_issued_before_2020_10": 100.0,
       "recall_issued_after_2020_10": 9.71
     }
@@ -33,6 +36,7 @@
       "fp_ports_row": 48.55,
       "fp_amounts_row": 100.0,
       "fp_sixteen_digit_blob": 100.0,
+      "fp_tool_result_log_line": 50.12,
       "recall_valid_cards": 100.0
     },
     "card_v2": {
@@ -40,7 +44,12 @@
       "fp_ports_row": 0.95,
       "fp_amounts_row": 1.94,
       "fp_sixteen_digit_blob": 1.83,
+      "fp_tool_result_log_line": 0.6,
       "recall_valid_cards": 100.0
     }
+  },
+  "combined_on_tool_output": {
+    "v1": 70.93,
+    "v2": 1.04
   }
 }
