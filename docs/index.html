@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RedactDiff · Compare PII detectors</title>
+<meta name="description" content="Explore three PII detector comparisons, inspect false positives and recall, and try RedactDiff with your own Python rules.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#182932;background:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
@@ -10,6 +11,7 @@ main{max-width:980px;padding:32px 34px;margin:auto}
 header,nav,.title,.metric,.results,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header{font-size:22px;font-weight:740;letter-spacing:-.8px}
 header small{font:13px monospace;letter-spacing:0;color:#586969;margin-left:auto}
+a{color:#086650;text-underline-offset:3px;font-weight:600}
 nav{margin:23px 0 18px;gap:8px}
 button{font:inherit;cursor:pointer;font-size:14px;font-weight:550;border:1px solid #cfd9d6;padding:8px 16px;border-radius:22px;background:white;color:#284039}
 button[aria-pressed=true]{background:#163b36;color:#fff;border-color:#163b36}
@@ -56,6 +58,7 @@ code{font-family:Consolas,monospace;overflow-wrap:anywhere}
 </article>
 <footer><code id="command"></code><span id="sample"></span></footer>
 <noscript>Enable JavaScript to compare the embedded synthetic results.</noscript>
+<footer><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">View on GitHub</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Compare your rules</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md" lang="ko">한국어 사용법</a></footer>
 </main>
 <script id="reports" type="application/json">[{"status":"PASS","fail_on":"worse group rates","total":100000,"groups":{"years_row":{"false_positives":{"total":20000,"before":20000,"after":0},"recall":{"total":0,"before":0,"after":0}},"ports_row":{"false_positives":{"total":20000,"before":9710,"after":190},"recall":{"total":0,"before":0,"after":0}},"amounts_row":{"false_positives":{"total":20000,"before":20000,"after":387},"recall":{"total":0,"before":0,"after":0}},"sixteen_digit_blob":{"false_positives":{"total":20000,"before":20000,"after":367},"recall":{"total":0,"before":0,"after":0}},"valid_cards":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}}},"new":{"count":0,"ids":[]},"fixed":{"count":68766,"ids":["years_row-00001","years_row-00002","years_row-00003","years_row-00004","years_row-00005"]},"persistent":{"count":944,"ids":["ports_row-00143","ports_row-00186","ports_row-00192","ports_row-00232","ports_row-00242"]}},{"status":"FAIL","fail_on":"worse group rates","total":120000,"groups":{"random_13_digits":{"false_positives":{"total":20000,"before":310,"after":40},"recall":{"total":0,"before":0,"after":0}},"epoch_millis_2026":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"numeric_table_row":{"false_positives":{"total":20000,"before":338,"after":41},"recall":{"total":0,"before":0,"after":0}},"impossible_date_row":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"issued_before_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}},"issued_after_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":1943}}},"new":{"count":18057,"ids":["issued_after_2020_10-00003","issued_after_2020_10-00004","issued_after_2020_10-00005","issued_after_2020_10-00006","issued_after_2020_10-00007"]},"fixed":{"count":567,"ids":["random_13_digits-00099","random_13_digits-00283","random_13_digits-00284","random_13_digits-00354","random_13_digits-00606"]},"persistent":{"count":81,"ids":["random_13_digits-00673","random_13_digits-00762","random_13_digits-00985","random_13_digits-01273","random_13_digits-01866"]}},{"status":"PASS","fail_on":"worse group rates","total":5,"groups":{"support":{"false_positives":{"total":3,"before":2,"after":0},"recall":{"total":2,"before":2,"after":2}}},"new":{"count":0,"ids":[]},"fixed":{"count":2,"ids":["date-01","price-01"]},"persistent":{"count":0,"ids":[]}}]</script>
 <script>

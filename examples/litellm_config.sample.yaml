@@ -1,0 +1,44 @@
+# LiteLLM Proxy 설정 예시 — 가드레일 등록 방법
+#
+#   litellm --config examples/litellm_config.sample.yaml --port 4000
+#
+# guardrails/ 를 import 할 수 있어야 한다. 프로젝트 루트를 PYTHONPATH 에 넣는다.
+#   export PYTHONPATH=$(pwd)
+
+model_list:
+  # 외부 호출 없이 가드레일 동작을 확인하기 위한 mock 모델.
+  # mock_response 에 일부러 PII 를 넣어 응답 마스킹이 눈에 보이게 한다.
+  - model_name: mock-claude
+    litellm_params:
+      model: anthropic/claude-haiku-4-5-20251001
+      api_key: "mock-key-no-real-call"
+      mock_response: "담당자 연락처는 010-9999-8888 이고 이메일은 manager@example.com 입니다."
+
+  # 실제 공급자 연결 예시. 키는 환경변수로만 받는다.
+  # - model_name: "*"
+  #   litellm_params:
+  #     model: "anthropic/*"
+  #     api_key: os.environ/ANTHROPIC_API_KEY
+
+guardrails:
+  - guardrail_name: pii-masking
+    litellm_params:
+      guardrail: guardrails.pii_masking.PIIMaskingGuardrail
+      mode: [pre_call, post_call]   # 요청과 응답 양방향
+      default_on: true
+
+  - guardrail_name: secret-blocking
+    litellm_params:
+      guardrail: guardrails.secret_blocking.SecretBlockingGuardrail
+      mode: pre_call                # 요청만. 차단이므로 응답에는 걸지 않는다
+      default_on: true
+
+litellm_settings:
+  drop_params: true
+  telemetry: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # 요청 본문으로 호출 목적지·자격증명을 덮어쓰지 못하게 한다.
+  # (LiteLLM 1.91.5+ 는 기본값이 거부이지만 명시해 둔다)
+  allow_client_side_credentials: false

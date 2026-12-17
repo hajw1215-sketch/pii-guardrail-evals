@@ -1,20 +1,22 @@
 [project]
-name = "pii-guardrail-evals"
-version = "0.1.0"
-description = "RedactDiff compares PII detectors on labeled examples and flags regressions in CI."
+name = "llm-guardrail"
+version = "0.3.0"
+description = "An inline PII/secret guardrail for a LiteLLM gateway, and the false-positive measurements that decided how it behaves."
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 llm = ["openai>=1.40"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+# 게이트웨이에 실제로 붙여 쓸 때. 없으면 tests/_localstub 이 끼워진다.
+proxy = ["litellm[proxy]>=1.100.4", "fastapi>=0.110"]
 
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["guardrail_evals"]
+packages = ["guardrails", "guardrail_evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
