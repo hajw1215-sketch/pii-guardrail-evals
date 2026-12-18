@@ -25,6 +25,21 @@ With Python 3.10+ and Git, run these commands. The example uses only the standar
 ```bash
 git clone https://github.com/hajw1215-sketch/pii-guardrail-evals.git
 cd pii-guardrail-evals
+python -m examples.ticket_walkthrough
+```
+
+```text
+Fixture        Candidate  Correct  Verdict  New error IDs
+cases.jsonl    new        5/5      PASS     -
+tickets.jsonl  new        7/8      FAIL     case-3
+tickets.jsonl  fixed      8/8      PASS     -
+```
+
+**Why does the same rule pass and then fail?** The [five-row example](examples/cases.jsonl) has no ticket with a space. The [playground's eight rows](examples/tickets.jsonl) include one. The walkthrough exits successfully when it reproduces the miss and verifies the fix.
+
+For a CI check that fails on any new error, run the comparison directly.
+
+```bash
 python -m guardrail_evals diff --before examples.rules:old --after examples.rules:fixed --cases examples/tickets.jsonl --strict
 ```
 
@@ -39,6 +54,8 @@ RedactDiff | PASS | 8 cases
 Change `examples.rules:fixed` to `examples.rules:new` to reproduce the miss on `case-3` (exit 1). See the [three functions](examples/rules.py) and [eight labeled rows](examples/tickets.jsonl).
 
 ## Bring your own detector
+
+[Try a three-row exercise](REDACTDIFF.md#try-a-new-ticket-format) to catch a lowercase ticket and fix it without changing the shared examples.
 
 1. Write two Python functions that take text and return a boolean or a list of matches. [Use your own functions](REDACTDIFF.md#compare-your-own-rules) or try the [Presidio example](REDACTDIFF.md#try-microsoft-presidio).
 2. Label each example with the decision you expect. Use one decision per row. A match anywhere in the row counts as a hit, so partial redaction needs a separate check.

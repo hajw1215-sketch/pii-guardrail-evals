@@ -49,6 +49,8 @@ Each demo uses 20,000 synthetic examples per group with seed 1. These rates desc
 
 ## Compare your own rules
 
+If you came from the playground, run `python -m examples.ticket_walkthrough` from the repository root first. The playground uses [tickets.jsonl](examples/tickets.jsonl), which includes a ticket with a space. The five cases below cover a smaller set of formats. This is why the same candidate can fail in the playground and pass here.
+
 Start with a [five-row fixture](examples/cases.jsonl) and [two tiny functions](examples/rules.py). Both receive the same string. The candidate requires a ticket prefix, which keeps a date and a price visible.
 
 ```bash
@@ -74,6 +76,46 @@ RedactDiff | PASS | 5 cases
 3. Use a unique ID for each case. Use 1–80 letters, digits, underscores, periods or hyphens in IDs and group names. Keep both labels free of identifying information. Set `expected` to `true` when the detector should flag that row.
 
 Each row tests one yes/no decision. A hit anywhere on a positive row counts as success, so split multiple entities into separate cases. The comparison does not check matched spans, partial masking or replacement output.
+
+## Try a new ticket format
+
+Suppose the support team starts accepting lowercase ticket prefixes. Can you catch those tickets without flagging an ordinary invoice number?
+
+From the repository root, save these three synthetic lines as `cases.local.jsonl` in UTF-8. Git ignores this filename. Keep the original example files unchanged.
+
+```jsonl
+{"id":"upper","group":"desk","text":"Check TKT-123456","expected":true}
+{"id":"lower","group":"desk","text":"Reopen tkt 452891","expected":true}
+{"id":"invoice","group":"desk","text":"Invoice 305199","expected":false}
+```
+
+Use the same two functions as the playground's final comparison.
+
+```bash
+python -m guardrail_evals diff --before examples.rules:old --after examples.rules:fixed --cases cases.local.jsonl --strict
+```
+
+Expect **FAIL** (exit 1). The prefix check fixes `invoice` but misses `lower`. The eight original cases never asked the detector to handle lowercase.
+
+Create `my_rules.py` next to the JSONL file. This adapter reuses the existing detector.
+
+```python
+from examples.rules import fixed
+
+
+def candidate(text: str) -> bool:
+    return fixed(text.upper())
+```
+
+Keep the original baseline and change only the candidate.
+
+```bash
+python -m guardrail_evals diff --before examples.rules:old --after my_rules:candidate --cases cases.local.jsonl --strict
+```
+
+Expect **PASS** (exit 0), zero new errors, one fix (`invoice`) and zero remaining errors. Try replacing `candidate` with a trusted function of your own. If the import fails, check that you are in the repository root and use `my_rules:candidate` without the `.py` suffix.
+
+This exercise accepts mixed case too. If your format allows only all-uppercase or all-lowercase prefixes, add a negative row for `Tkt-123456` and narrow the rule. Look at **Still wrong** as well as the verdict. Both detectors flag that row, so a strict run can pass while an existing error remains. Use only synthetic text and review local files before sharing.
 
 ## Read the report
 

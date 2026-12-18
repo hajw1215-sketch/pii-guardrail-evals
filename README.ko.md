@@ -23,6 +23,14 @@ Git과 Python 3.10 이상이 있으면 추가 패키지 없이 실행됩니다.
 ```bash
 git clone https://github.com/hajw1215-sketch/pii-guardrail-evals.git
 cd pii-guardrail-evals
+python -m examples.ticket_walkthrough
+```
+
+같은 규칙이 [기본 5건](examples/cases.jsonl)에서는 모두 맞지만 [웹 예제 8건](examples/tickets.jsonl)에서는 공백이 들어간 `case-3`을 놓칩니다. 수정 후에는 8건 모두 맞습니다. 중간 실패를 재현하고 수정까지 확인하면 실습은 종료 코드 0으로 끝납니다.
+
+CI에서 새 오류가 하나라도 생기면 실패하도록 하려면 아래 명령을 사용하세요.
+
+```bash
 python -m guardrail_evals diff --before examples.rules:old --after examples.rules:fixed --cases examples/tickets.jsonl --strict
 ```
 
@@ -37,6 +45,8 @@ RedactDiff | PASS | 8 cases
 `examples.rules:fixed`를 `examples.rules:new`로 바꾸면 세 번째 사례를 놓치며 종료 코드 1을 반환합니다. [함수 세 개](examples/rules.py)와 [정답을 표시한 예제 8건](examples/tickets.jsonl)을 직접 수정해 보세요.
 
 ## 내 규칙 연결하기
+
+[예문 3개로 소문자 티켓을 검사하는 실습](REDACTDIFF.md#try-a-new-ticket-format)에서 원본 예제를 바꾸지 않고 내 규칙을 시험할 수 있습니다. 안내는 영어로 작성했습니다.
 
 1. 문자열을 받아 참·거짓 또는 일치 목록을 반환하는 [Python 함수 두 개](REDACTDIFF.ko.md#내-함수-연결하기)를 준비합니다. [Presidio 예제](examples/presidio_rules.py)도 있습니다.
 2. 예문마다 탐지 여부를 표시합니다. 한 행에서 하나라도 찾으면 탐지로 처리하므로 일부만 가려지는 문제는 따로 검사하세요.
