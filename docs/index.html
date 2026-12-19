@@ -371,10 +371,11 @@ function parseCases(source) {
       const keys = line.match(/"(?:[^"\\]|\\.)*"\s*:/gu);
       if (keys?.length !== 4 || !label(row.id) || !label(row.group) ||
           typeof row.expected !== 'boolean' || typeof row.text !== 'string' ||
-          row.text.length > 4096 || seen.has(row.id)) throw Error();
+          row.text.length > 4096) throw Error();
     } catch {
       throw Error(String(i + 1));
     }
+    if (seen.has(row.id)) throw Error('duplicate:' + (i + 1));
     seen.add(row.id);
     cases.push(row);
     if (cases.length > 1000) throw Error('size');
@@ -757,8 +758,10 @@ $('apply').onclick=()=>{
     const rows=parseCases(value);
     dirty=true;replaceCases(rows);$('io').close();
   } catch (err) {
+    const dup=/^duplicate:(\d+)$/.exec(err.message);
     $('warning').textContent=err.message==='size'?sizeWarning():err.message==='none'?
-      t('Enter at least one case.','사례를 하나 이상 입력하세요.'):
+      t('Enter at least one case.','사례를 하나 이상 입력하세요.'):dup?
+      t('Duplicate case ID on line '+dup[1],'사례 ID 중복 · '+dup[1]+'행'):
       t('Invalid JSONL or duplicate ID on line ','JSONL 형식 오류 또는 중복 ID가 있는 행 · ')+err.message;
   }
 };
