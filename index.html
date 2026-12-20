@@ -163,7 +163,7 @@ h1{font-size:24px}
   <path d="M10 15h23M10 24h9M10 33h9" fill="none" stroke="#fcfff7" stroke-linecap="round" stroke-width="5"/>
   <path d="M27 30h12m-6-6v12" fill="none" stroke="#bafa83" stroke-linecap="round" stroke-width="4.5"/>
 </svg>RedactDiff</span>
-  <span class="version">v0.4.0</span>
+  <span class="version">v0.5.0</span>
   <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
   <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
 </div></header>
@@ -176,7 +176,7 @@ h1{font-size:24px}
   <section id="editor" class="panel">
     <div class="flex">
       <div class="line"><h2 data-ko="탐지 규칙">Detection rules</h2><span class="tag">JavaScript /u</span></div>
-      <div class="line"><select id="preset" aria-label="Sample rules"><option data-ko="지원 티켓">Support tickets</option><option data-ko="이메일 주소">Email addresses</option><option data-ko="연도와 카드번호">Years and cards</option></select><button id="reset" data-ko="초기화">Reset</button></div>
+      <div class="line"><select id="preset" aria-label="Sample rules"><option data-ko="지원 티켓">Support tickets</option><option data-ko="이메일 주소">Email addresses</option><option data-ko="연도와 카드번호">Years and cards</option><option data-ko="티켓 구분자">Ticket separators</option></select><button id="reset" data-ko="초기화">Reset</button></div>
     </div>
     <div class="pair">
       <label><span class="dot old"></span><span data-ko="변경 전">Before</span>
@@ -315,6 +315,7 @@ function evaluateRules({ rules, cases, strict }) {
 self.onmessage = event => self.postMessage(evaluateRules(event.data));
 </script>
 <script>
+const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
 const samples = [
   {
     group: 'tickets',
@@ -343,10 +344,21 @@ const samples = [
       ['1998 1999 2000 2001', false], ['4000 3000 2000 1000 units', false],
       ['5555 5555 5555 4444', true], ['2027 2028 2029 2030', false]
     ]
+  },
+  {
+    group: 'separators',
+    rules: [fixedTicketRule, String.raw`\bTKT[-\s]\d{6}\b`],
+    rows: [
+      ['TKT-452891', true, 'hyphen'], ['TKT 452891', true, 'space'],
+      ['TKT\t452891', false, 'tab'], ['TKT\n452891', false, 'newline'],
+      ['TKT  452891', false, 'two-spaces'], ['TKT452891', false, 'none']
+    ]
   }
 ];
 
-const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
+function sampleCases(s) {
+  return s.rows.map(([text,expected,id],j)=>({id:id ?? 'case-'+(j+1),group:s.group,text,expected}));
+}
 
 // The Python recipe is for the published fixture only. Never substitute user input.
 function isTicketWalkthrough(rows, before, after) {
@@ -553,8 +565,11 @@ function display(data) {
     : fail?t('Strict mode caught a new error despite stable or improved group rates.','그룹 지표가 나빠지지 않았지만 새 오류가 있어 실패했습니다.')
     : report.new.count?t('Group rates passed. Check new errors before merging.','그룹 지표는 통과했습니다. 새 오류를 확인하세요.')
     : t('No new errors in this comparison.','이 비교에서 새로 발생한 오류가 없습니다.');
-  if (!archived && sample===0 && !dirty) {
-    const fix = node('button',t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
+  const separators = samples[sample].group==='separators';
+  if (!archived && !dirty && (sample===0 || separators)) {
+    const fix = node('button',separators
+      ? t('Allow only a hyphen or one space','하이픈 또는 공백 한 칸만 허용하기')
+      : t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
     fix.onclick=()=>{
       $('after').value=fixedTicketRule;
       filter='all'; selectedGroup=''; page=0;
@@ -562,7 +577,9 @@ function display(data) {
       dirty=true;
       update(0);
     };
-    $('decision').textContent=t('The new rule misses “TKT 452891”. ','새 규칙은 “TKT 452891”을 놓칩니다. ');
+    $('decision').textContent=separators
+      ? t('The new rule also accepts a tab and a line break. ','새 규칙은 탭과 줄바꿈까지 허용합니다. ')
+      : t('The new rule misses “TKT 452891”. ','새 규칙은 “TKT 452891”을 놓칩니다. ');
     $('decision').append(fix);
   }
   $('sampleIds').replaceChildren();
@@ -673,7 +690,7 @@ function loadSample(i) {
   $('preset').selectedIndex=i;
   ruleFields.forEach((field,index)=>field.value=s.rules[index]);
   $('strict').checked=false;
-  replaceCases(s.rows.map(([text,expected],j)=>({id:'case-'+(j+1),group:s.group,text,expected})));
+  replaceCases(sampleCases(s));
 }
 function layout() {
   document.documentElement.lang=ko?'ko':'en';
