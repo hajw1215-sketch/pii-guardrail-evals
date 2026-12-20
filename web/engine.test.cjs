@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const read = file => readFileSync(join(__dirname, file), 'utf8');
 const api = runInNewContext(read('engine.js')+'\n'+read('data.js')+
-  '\n;({evaluateRules, parseCases, markdown, samples, isTicketWalkthrough, fixedTicketRule})', {self:{}});
+  '\n;({evaluateRules, parseCases, markdown, samples, sampleCases, isTicketWalkthrough, fixedTicketRule})', {self:{}});
 const example = api.parseCases(read('../examples/cases.jsonl'));
 const ticket = api.samples[0];
 const run = (cases, rules=ticket.rules, strict=false) =>
@@ -17,6 +17,21 @@ test('the README and playground use the same eight ticket decisions', ()=>{
   assert.deepEqual(structuredClone(rows), Array.from(ticket.rows,([text,expected],i)=>({
     id:'case-'+(i+1), group:ticket.group, text, expected
   })));
+});
+
+test('the separator sample catches tabs and newlines, then passes with a literal space', ()=>{
+  const sample=api.samples.find(s=>s.group==='separators');
+  const rows=api.sampleCases(sample);
+  assert.deepEqual(rows,api.parseCases(read('../examples/separators.jsonl')));
+  for(const strict of [false,true]) {
+    const {report}=run(rows,sample.rules,strict);
+    assert.equal(report.status,'FAIL');
+    assert.deepEqual(Array.from(report.new.ids),['tab','newline']);
+    assert.equal(report.groups.separators.false_positives.after,2);
+    const fixed=run(rows,[sample.rules[0],api.fixedTicketRule],strict).report;
+    assert.equal(fixed.status,'PASS');
+    assert.equal(fixed.persistent.count,0);
+  }
 });
 
 test('only the exact eight-case fix offers the matching Python recipe', ()=>{

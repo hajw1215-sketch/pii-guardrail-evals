@@ -18,6 +18,16 @@ Open the [playground](https://hajw1215-sketch.github.io/pii-guardrail-evals/) or
 - The charts aggregate the loaded cases. Table filters only change the visible rows. The verdict checks each group. The **Benchmarks** tab displays saved Python results and charts for selected groups.
 - **Export report** saves counts and non-identifying labels as JSON or Markdown. Live reports include every affected ID. Benchmark reports retain up to five per category. Text and rules stay out of the reports. The page processes examples locally and clears edits on reload.
 
+### When a space becomes any whitespace
+
+Select **Ticket separators** in the playground. The six synthetic tickets differ only in the separator. A hyphen and a single ordinary space are valid. Run the same example from the repository root with Python 3.10+.
+
+```bash
+python -m guardrail_evals diff --before examples.rules:fixed --after examples.rules:broad --cases examples/separators.jsonl --strict
+```
+
+Expect exit code 1. Replacing `[- ]` with `[-\s]` adds two false positives, `tab` and `newline`. Both valid tickets still match. Choose **Allow only a hyphen or one space** in the browser or change `--after` to `examples.rules:fixed` to restore the baseline and get PASS.
+
 ## Try Microsoft Presidio
 
 From the checkout in a Python 3.11 environment, try the [optional adapter](examples/presidio_rules.py) using a [Presidio PatternRecognizer](https://microsoft.github.io/presidio/analyzer/) without an NLP model.

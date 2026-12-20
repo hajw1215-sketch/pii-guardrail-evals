@@ -4,6 +4,8 @@
 
 RedactDiff는 두 개인정보 탐지 함수에 같은 예문을 넣고 결과를 비교합니다. 규칙을 바꾸면서 어떤 오탐을 고쳤고, 어떤 개인정보를 새로 놓쳤는지 코드 리뷰에서 확인할 수 있습니다.
 
+[![RedactDiff Python 실행 예시. 8건 중 7건을 맞힌 규칙이 case-3을 놓칩니다. 공백을 허용하면 8건 모두 통과합니다.](brand/walkthrough.gif)](https://hajw1215-sketch.github.io/pii-guardrail-evals/)
+
 ## 공백 하나가 결과를 바꿉니다
 
 고객지원 티켓 번호를 가리면서 날짜와 금액은 그대로 남기고 싶습니다. 여섯 자리 숫자 앞에 `TKT-`가 있는지 확인하니 오탐 세 건이 사라졌습니다. 대신 예전 양식의 티켓 한 건을 놓쳤습니다.
@@ -15,6 +17,8 @@ RedactDiff는 두 개인정보 탐지 함수에 같은 예문을 넣고 결과�
 | `TKT 452891` | 탐지 | **미탐** | 탐지 |
 
 [예제 8건 열기](https://hajw1215-sketch.github.io/pii-guardrail-evals/) → **새 오류** → **TKT 뒤 공백도 허용하기**를 누르면 실패가 통과로 바뀝니다. 가입이나 설치 없이 브라우저에서 바로 비교할 수 있습니다.
+
+**모든 공백 문자를 허용하면 어떻게 될까요?** 규칙 실험실에서 **티켓 구분자**를 선택하세요. `[-\s]`는 탭과 줄바꿈까지 허용합니다. **새 오류**에서 두 건을 확인한 뒤 **하이픈 또는 공백 한 칸만 허용하기**를 눌러 보세요. [첫 외부 기여 테스트](https://github.com/hajw1215-sketch/pii-guardrail-evals/pull/8)를 [합성 예문 6건](examples/separators.jsonl)으로 옮겼습니다.
 
 ## Python으로 같은 예제 실행하기
 
@@ -52,7 +56,7 @@ RedactDiff | PASS | 8 cases
 2. 예문마다 탐지 여부를 표시합니다. 한 행에서 하나라도 찾으면 탐지로 처리하므로 일부만 가려지는 문제는 따로 검사하세요.
 3. [GitHub Actions](.github/workflows/redactdiff.yml)에 연결합니다. 기본값은 어느 한 그룹이라도 오탐률이 오르거나 탐지율이 내려가면 실패합니다. `--strict`는 고친 사례가 새 오류를 상쇄해도 실패합니다.
 
-웹 실험실은 JavaScript 정규식을 사용합니다. 실제 배포할 Python 함수로도 결과를 확인하세요. [오프라인 HTML 다운로드](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.4.0/RedactDiff-0.4.0.html)도 가능합니다.
+웹 실험실은 JavaScript 정규식을 사용합니다. 실제 배포할 Python 함수로도 결과를 확인하세요. [오프라인 HTML 다운로드](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.5.0/RedactDiff-0.5.0.html)도 가능합니다.
 
 ## 어디에서 막히셨나요?
 

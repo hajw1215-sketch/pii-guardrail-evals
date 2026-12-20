@@ -13,6 +13,16 @@
 - 차트는 전체 입력을 집계하고 판정은 그룹별로 합니다. 필터는 표에만 적용됩니다. **벤치마크**에서는 기존 Python 실험 결과와 대표 그룹의 차트를 확인할 수 있습니다.
 - **보고서 저장**으로 그룹 통계와 오류·해결 ID를 JSON 또는 Markdown으로 받습니다. 실험실은 해당 ID 전체를, 벤치마크는 유형별 최대 다섯 개를 담습니다. 원문과 정규식은 제외합니다. 입력은 브라우저에서 처리하고 새로고침하면 사라집니다.
 
+### 공백 한 칸과 모든 공백 문자의 차이
+
+규칙 실험실에서 **티켓 구분자**를 선택하세요. 구분자만 다른 합성 티켓 6건 중 하이픈과 일반 공백 한 칸만 유효합니다. 저장소 최상위 폴더에서 Python 3.10 이상으로 같은 검사를 실행할 수 있습니다.
+
+```bash
+python -m guardrail_evals diff --before examples.rules:fixed --after examples.rules:broad --cases examples/separators.jsonl --strict
+```
+
+`[- ]`를 `[-\s]`로 바꾸면 유효한 두 건은 모두 탐지하지만 `tab`과 `newline` 두 건을 잘못 탐지해 종료 코드 1을 반환합니다. 브라우저에서 **하이픈 또는 공백 한 칸만 허용하기**를 누르거나 `--after`를 `examples.rules:fixed`로 바꾸면 기존 규칙으로 돌아가 통과합니다.
+
 ## 선택 기능으로 Microsoft Presidio 사용하기
 
 저장소 폴더에서 Python 3.11 환경으로 [Presidio 패턴 인식기 예제](examples/presidio_rules.py)를 실행합니다. 별도 언어 모델 없이 합성 티켓 5건을 비교하여 오탐 2건을 고칩니다. 이 예제는 Python에서만 실행하며 Presidio 전체 자연어 처리 과정은 사용하지 않습니다.

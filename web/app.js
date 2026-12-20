@@ -148,8 +148,11 @@ function display(data) {
     : fail?t('Strict mode caught a new error despite stable or improved group rates.','그룹 지표가 나빠지지 않았지만 새 오류가 있어 실패했습니다.')
     : report.new.count?t('Group rates passed. Check new errors before merging.','그룹 지표는 통과했습니다. 새 오류를 확인하세요.')
     : t('No new errors in this comparison.','이 비교에서 새로 발생한 오류가 없습니다.');
-  if (!archived && sample===0 && !dirty) {
-    const fix = node('button',t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
+  const separators = samples[sample].group==='separators';
+  if (!archived && !dirty && (sample===0 || separators)) {
+    const fix = node('button',separators
+      ? t('Allow only a hyphen or one space','하이픈 또는 공백 한 칸만 허용하기')
+      : t('Accept spaces after TKT','TKT 뒤 공백도 허용하기'),'fix');
     fix.onclick=()=>{
       $('after').value=fixedTicketRule;
       filter='all'; selectedGroup=''; page=0;
@@ -157,7 +160,9 @@ function display(data) {
       dirty=true;
       update(0);
     };
-    $('decision').textContent=t('The new rule misses “TKT 452891”. ','새 규칙은 “TKT 452891”을 놓칩니다. ');
+    $('decision').textContent=separators
+      ? t('The new rule also accepts a tab and a line break. ','새 규칙은 탭과 줄바꿈까지 허용합니다. ')
+      : t('The new rule misses “TKT 452891”. ','새 규칙은 “TKT 452891”을 놓칩니다. ');
     $('decision').append(fix);
   }
   $('sampleIds').replaceChildren();
@@ -268,7 +273,7 @@ function loadSample(i) {
   $('preset').selectedIndex=i;
   ruleFields.forEach((field,index)=>field.value=s.rules[index]);
   $('strict').checked=false;
-  replaceCases(s.rows.map(([text,expected],j)=>({id:'case-'+(j+1),group:s.group,text,expected})));
+  replaceCases(sampleCases(s));
 }
 function layout() {
   document.documentElement.lang=ko?'ko':'en';

@@ -1,3 +1,4 @@
+const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
 const samples = [
   {
     group: 'tickets',
@@ -26,10 +27,21 @@ const samples = [
       ['1998 1999 2000 2001', false], ['4000 3000 2000 1000 units', false],
       ['5555 5555 5555 4444', true], ['2027 2028 2029 2030', false]
     ]
+  },
+  {
+    group: 'separators',
+    rules: [fixedTicketRule, String.raw`\bTKT[-\s]\d{6}\b`],
+    rows: [
+      ['TKT-452891', true, 'hyphen'], ['TKT 452891', true, 'space'],
+      ['TKT\t452891', false, 'tab'], ['TKT\n452891', false, 'newline'],
+      ['TKT  452891', false, 'two-spaces'], ['TKT452891', false, 'none']
+    ]
   }
 ];
 
-const fixedTicketRule = String.raw`\bTKT[- ]\d{6}\b`;
+function sampleCases(s) {
+  return s.rows.map(([text,expected,id],j)=>({id:id ?? 'case-'+(j+1),group:s.group,text,expected}));
+}
 
 // The Python recipe is for the published fixture only. Never substitute user input.
 function isTicketWalkthrough(rows, before, after) {

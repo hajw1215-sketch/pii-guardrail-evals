@@ -4,6 +4,8 @@
 
 RedactDiff compares two PII detectors on the same labeled examples. See which rows a change fixes, which it breaks, and whether to stop a pull request.
 
+[![RedactDiff in Python. The new rule misses case-3 at 7/8. Accepting a space fixes it at 8/8.](brand/walkthrough.gif)](https://hajw1215-sketch.github.io/pii-guardrail-evals/)
+
 ## What can one space break?
 
 The support team wants to mask ticket numbers while keeping dates and prices readable. Requiring a `TKT-` prefix fixes three false alarms. It also lets an older ticket through.
@@ -17,6 +19,8 @@ The support team wants to mask ticket numbers while keeping dates and prices rea
 [Open all eight cases](https://hajw1215-sketch.github.io/pii-guardrail-evals/), select **New errors**, then click **Accept spaces after TKT**. Watch the verdict change from FAIL to PASS. No signup or installation. The browser evaluates the examples locally.
 
 [Follow the Python walkthrough on DEV](https://dev.to/_3c507e8a3e1e03e5f5ce5/a-regex-went-from-58-to-78-correct-and-started-missing-a-ticket-15em) to see how a score of 7/8 hides a new miss. You can reproduce it with the standard library.
+
+**What if you accept any whitespace?** Choose **Ticket separators** in the playground. The broader pattern `[-\s]` accepts a tab and a newline. Select **New errors** to find both, then try **Allow only a hyphen or one space**. The [six cases](examples/separators.jsonl) follow [the first community regression test](https://github.com/hajw1215-sketch/pii-guardrail-evals/pull/8).
 
 ## Run the same check in Python
 
@@ -61,7 +65,7 @@ Change `examples.rules:fixed` to `examples.rules:new` to reproduce the miss on `
 2. Label each example with the decision you expect. Use one decision per row. A match anywhere in the row counts as a hit, so partial redaction needs a separate check.
 3. [Run it in GitHub Actions](.github/workflows/redactdiff.yml). By default a higher false positive rate or lower recall in any group fails the check. Use `--strict` to catch every new error, even when a fix offsets it.
 
-The playground uses JavaScript regexes. Confirm behavior with the Python functions you ship. [Download the offline playground](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.4.0/RedactDiff-0.4.0.html) to work without a network connection.
+The playground uses JavaScript regexes. Confirm behavior with the Python functions you ship. [Download the offline playground](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.5.0/RedactDiff-0.5.0.html) to work without a network connection.
 
 ## What did you try?
 

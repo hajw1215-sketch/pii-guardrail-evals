@@ -1,0 +1,6 @@
+{"id":"hyphen","group":"separators","text":"TKT-452891","expected":true}
+{"id":"space","group":"separators","text":"TKT 452891","expected":true}
+{"id":"tab","group":"separators","text":"TKT\t452891","expected":false}
+{"id":"newline","group":"separators","text":"TKT\n452891","expected":false}
+{"id":"two-spaces","group":"separators","text":"TKT  452891","expected":false}
+{"id":"none","group":"separators","text":"TKT452891","expected":false}
