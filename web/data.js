@@ -66,10 +66,11 @@ function parseCases(source) {
       const keys = line.match(/"(?:[^"\\]|\\.)*"\s*:/gu);
       if (keys?.length !== 4 || !label(row.id) || !label(row.group) ||
           typeof row.expected !== 'boolean' || typeof row.text !== 'string' ||
-          row.text.length > 4096 || seen.has(row.id)) throw Error();
+          row.text.length > 4096) throw Error();
     } catch {
       throw Error(String(i + 1));
     }
+    if (seen.has(row.id)) throw Error('duplicate:' + (i + 1));
     seen.add(row.id);
     cases.push(row);
     if (cases.length > 1000) throw Error('size');
