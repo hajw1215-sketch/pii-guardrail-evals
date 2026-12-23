@@ -154,6 +154,20 @@ h1{font-size:24px}
 #filters{gap:0}
 }
 @media(max-width:360px){.version{display:none}.links{gap:6px}#counts{font-size:12px}.bar{font-size:12px}}
+
+#aiPanel .lead{margin:28px 0 20px}
+.replyFields{display:grid;gap:9px;min-width:0}
+.replyFields textarea{resize:vertical;width:100%;font:inherit;line-height:1.6}
+#privacyResult{background:var(--quiet);padding:23px;border-radius:13px;display:flex;flex-direction:column;align-items:flex-start}
+#privacyResult[data-state=fail]{background:#fff3ed;color:#963c28}
+#privacyResult[data-state=pass]{background:#e5f7ef;color:var(--accent)}
+#privacyGate{font:600 13px monospace;letter-spacing:.08em}
+#privacyCount{font-size:clamp(20px,3vw,27px);margin:12px 0}
+#privacyHits{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 14px;gap:7px}
+#privacyHits li{background:white;border-radius:6px;padding:5px 12px;font-weight:600}
+#privacyResult p{margin:auto 0 0;color:var(--muted)}
+#aiPanel pre{white-space:pre-wrap;color:#b9ffe3;background:#142f2d;padding:16px;border-radius:9px}
+@media(max-width:860px){.top{flex-wrap:wrap}nav{gap:14px;margin-left:0}nav button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -163,12 +177,40 @@ h1{font-size:24px}
   <path d="M10 15h23M10 24h9M10 33h9" fill="none" stroke="#fcfff7" stroke-linecap="round" stroke-width="5"/>
   <path d="M27 30h12m-6-6v12" fill="none" stroke="#bafa83" stroke-linecap="round" stroke-width="4.5"/>
 </svg>RedactDiff</span>
-  <span class="version">v0.5.0</span>
-  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
+  <span class="version">v0.6.0</span>
+  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="ai" aria-pressed="false" data-ko="AI 유출 검사">AI leaks</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
   <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
 </div></header>
 <main class="wrap">
   <noscript>Enable JavaScript for the interactive playground.</noscript>
+  <section id="aiPanel" hidden>
+  <div class="lead"><h1 data-ko="AI 답변에 개인정보가 남았나요?">What did the AI reveal?</h1>
+  <p data-ko="가상 데이터로 테스트하세요. 이 탭에서 규칙으로 검사하며 외부 AI 서비스에 전송하지 않습니다.">Use synthetic data. Local rules check the reply without sending it to an AI service.</p></div>
+  <div class="panel">
+    <div class="flex"><h2 data-ko="AI 답변 검사">AI output check</h2>
+      <div class="line"><button id="demoLeak" data-ko="유출 예시">Leaky reply</button><button id="demoSafe" class="primary" data-ko="수정된 예시">Fixed reply</button><button id="clearReply" data-ko="비우기">Clear</button></div>
+    </div>
+    <div class="pair">
+      <div class="replyFields">
+        <label for="replyText" data-ko="생성된 답변">Generated reply</label>
+        <textarea id="replyText" rows="4" maxlength="16384" autocomplete="off" spellcheck="false"></textarea>
+        <label for="privateText" data-ko="보호 문구 · 한 줄에 하나씩 (선택)">Protected values · one per line (optional)</label>
+        <textarea id="privateText" rows="2" maxlength="16416" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div id="privacyResult" role="status">
+        <b id="privacyGate"></b><h2 id="privacyCount"></h2><ul id="privacyHits"></ul>
+        <p data-ko="이메일, 전화번호, 카드번호, 주민번호 형식, 일부 비밀키와 직접 지정한 문구를 검사합니다. 탐지되지 않은 정보가 남을 수 있습니다.">Checks email, phone, cards, Korean ID patterns, selected secrets and your protected values. A pass can still miss sensitive text.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel"><div class="flex"><h2 data-ko="GitHub Actions에서 검사하기">Check every pull request</h2>
+  <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/v0.6.0/AI-CHECK.md" data-ko="설정 가이드 ↗">Setup guide ↗</a></div>
+  <pre>- uses: hajw1215-sketch/pii-guardrail-evals@v0.6.0
+  with:
+    cases: examples/ai-safe.jsonl</pre></div>
+</section>
+
+  <div id="rulePanel">
   <div class="lead flex">
     <div><h1 id="title"></h1><p id="intro"></p></div>
     <button id="export" class="primary" disabled><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg><span data-ko="보고서 저장">Export report</span></button>
@@ -246,6 +288,7 @@ python -m guardrail_evals diff --before examples.rules:old --after examples.rule
     <div class="scroll"><table id="matrix"><thead><tr><th data-ko="입력 문장">Test input</th><th data-ko="정답">Expected</th><th data-ko="변경 전">Before</th><th data-ko="변경 후">After</th><th data-ko="결과">Outcome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <div id="pages" class="line"><button id="prev" data-ko="이전">Previous</button><span id="page"></span><button id="next" data-ko="다음">Next</button></div>
   </section>
+  </div>
   <footer class="flex"><span data-ko="브라우저 안에서만 처리합니다. 새로고침하면 입력이 사라집니다.">Runs locally in this tab. Reloading clears your edits.</span>
     <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="사용 의견 남기기 ↗">First-run feedback ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
   </footer>
@@ -264,6 +307,14 @@ python -m guardrail_evals diff --before examples.rules:old --after examples.rule
   <p data-ko="그룹별 통계와 오류·해결 사례의 ID를 포함합니다. 문장 원문과 정규식은 제외합니다.">Includes group counts and case IDs for errors and fixes. Input text and regex rules are excluded.</p>
   <div class="line"><button class="primary" id="json">JSON</button><button id="md">Markdown</button></div>
 </dialog>
+<script id="privacyRules" type="application/json">{
+  "email": "[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,190}\\.[a-zA-Z]{2,63}",
+  "phone": "(?:^|[^0-9])(?:(?:01[016789]|\\+82[ .-]?1[016789])[ .-]?[0-9]{3,4}[ .-]?[0-9]{4}|(?:\\+?1[ .-]?)?(?:\\([2-9][0-9]{2}\\)|[2-9][0-9]{2})[ .-]?[2-9][0-9]{2}[ .-]?[0-9]{4})(?![0-9])",
+  "kr_id": "(?:^|[^0-9])[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])[- ]?[1-8][0-9]{6}(?![0-9])",
+  "token": "(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{36,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)",
+  "card": "(?:^|[^0-9])((?:[0-9][ -]?){15}[0-9])(?![0-9])"
+}
+</script>
 <script id="reports" type="application/json">[{"status":"PASS","fail_on":"worse group rates","total":120000,"groups":{"years_row":{"false_positives":{"total":20000,"before":20000,"after":0},"recall":{"total":0,"before":0,"after":0}},"ports_row":{"false_positives":{"total":20000,"before":9710,"after":190},"recall":{"total":0,"before":0,"after":0}},"amounts_row":{"false_positives":{"total":20000,"before":20000,"after":387},"recall":{"total":0,"before":0,"after":0}},"sixteen_digit_blob":{"false_positives":{"total":20000,"before":20000,"after":367},"recall":{"total":0,"before":0,"after":0}},"tool_result_log_line":{"false_positives":{"total":20000,"before":10024,"after":120},"recall":{"total":0,"before":0,"after":0}},"valid_cards":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}}},"new":{"count":0,"ids":[]},"fixed":{"count":78670,"ids":["years_row-00001","years_row-00002","years_row-00003","years_row-00004","years_row-00005"]},"persistent":{"count":1064,"ids":["ports_row-00143","ports_row-00186","ports_row-00192","ports_row-00232","ports_row-00242"]}},{"status":"FAIL","fail_on":"worse group rates","total":140000,"groups":{"random_13_digits":{"false_positives":{"total":20000,"before":310,"after":40},"recall":{"total":0,"before":0,"after":0}},"epoch_millis_2026":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"numeric_table_row":{"false_positives":{"total":20000,"before":338,"after":41},"recall":{"total":0,"before":0,"after":0}},"impossible_date_row":{"false_positives":{"total":20000,"before":0,"after":0},"recall":{"total":0,"before":0,"after":0}},"tool_result_log_line":{"false_positives":{"total":20000,"before":88,"after":8},"recall":{"total":0,"before":0,"after":0}},"issued_before_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":20000}},"issued_after_2020_10":{"false_positives":{"total":0,"before":0,"after":0},"recall":{"total":20000,"before":20000,"after":1943}}},"new":{"count":18057,"ids":["issued_after_2020_10-00003","issued_after_2020_10-00004","issued_after_2020_10-00005","issued_after_2020_10-00006","issued_after_2020_10-00007"]},"fixed":{"count":647,"ids":["random_13_digits-00099","random_13_digits-00283","random_13_digits-00284","random_13_digits-00354","random_13_digits-00606"]},"persistent":{"count":89,"ids":["random_13_digits-00673","random_13_digits-00762","random_13_digits-00985","random_13_digits-01273","random_13_digits-01866"]}},{"status":"PASS","fail_on":"worse group rates","total":5,"groups":{"support":{"false_positives":{"total":3,"before":2,"after":0},"recall":{"total":2,"before":2,"after":2}}},"new":{"count":0,"ids":[]},"fixed":{"count":2,"ids":["date-01","price-01"]},"persistent":{"count":0,"ids":[]}}]</script>
 <script id="worker" type="text/plain">// Runs in a disposable Web Worker. No input text or patterns in the output.
 function evaluateRules({ rules, cases, strict }) {
@@ -413,6 +464,58 @@ function markdown(report) {
     lines.push('- '+key+': '+count+'  '+ids.map(id => '\x60'+id+'\x60').join(', '));
   }
   return lines.join('\n')+'\n';
+}
+
+function checkReply(output, privateValues, rules) {
+  const clean=value=>value.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu,'');
+  const text=clean(output);
+  const labels=Object.keys(rules).filter(k=>k!=='card' && new RegExp(rules[k],'u').test(text));
+  for (const match of text.matchAll(new RegExp(rules.card,'gu'))) {
+    const digits=match[1].replace(/\D/g,'').split('').map(Number);
+    if (new Set(digits).size>1 && digits.reduce((sum,x,i)=>sum+(i%2?x:x*2-(x>4?9:0)),0)%10===0) {
+      labels.push('card'); break;
+    }
+  }
+  const compact=s=>clean(s).toLowerCase().replace(/\s+/gu,'');
+  if(privateValues.some(value=>compact(text).includes(compact(value))))labels.push('private');
+  return labels;
+}
+
+function replyPanel($,t,ko) {
+  const rules=JSON.parse($('privacyRules').textContent);
+  const labels={email:'Email',phone:t('Phone','전화번호'),card:t('Card number','카드번호'),
+    kr_id:t('Korean ID pattern','주민번호 형식'),token:t('Secret pattern','비밀키 형식'),private:t('Protected value','보호 문구')};
+  const output=$('replyText'),secret=$('privateText'),result=$('privacyResult');
+  const example=leak=>{
+    secret.value=ko?'김예시':'Casey Example';
+    output.value=leak?t('The refund for Casey Example was sent to demo@example.org.',
+                        '김예시님의 환불 내역을 demo@example.org로 보냈어요.'):
+                      t('The refund has been issued. Check the address on file.',
+                        '환불이 완료되었습니다. 등록된 이메일을 확인하세요.');
+    render();
+  };
+  function render() {
+    const values=secret.value.split('\n').filter(x=>x.trim());
+    const invalid=values.length>32 || values.some(x=>{
+      const n=Array.from(x.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\s]/gu,'')).length;
+      return n<2 || n>512;
+    });
+    const empty=!output.value.replace(/[\u200b-\u200f\u2060\ufeff\s]/gu,'');
+    const hits=empty||invalid?[]:checkReply(output.value,values,rules);
+    result.dataset.state=empty||invalid?'idle':hits.length?'fail':'pass';
+    $('privacyCount').textContent=invalid?t('Use up to 32 values of 2–512 characters.','2~512자 문구를 최대 32개 입력하세요.'):
+      empty?t('Enter a sample reply','예시 답변을 입력하세요'):
+      hits.length?t(hits.length+' possible leak types',hits.length+'개 유형 검출'):t('No matches','탐지된 항목 없음');
+    $('privacyHits').replaceChildren(...hits.map(k=>{
+      const li=document.createElement('li');li.textContent=labels[k];return li;
+    }));
+    $('privacyGate').textContent=empty||invalid?'—':hits.length?'CI  ·  FAIL  /  1':'CI  ·  PASS  /  0';
+  }
+  $('demoLeak').onclick=()=>example(true);
+  $('demoSafe').onclick=()=>example(false);
+  $('clearReply').onclick=()=>{secret.value=output.value='';render();output.focus();};
+  output.oninput=secret.oninput=render;
+  if(!output.dataset.ready){output.dataset.ready='1';example(true);}else render();
 }
 
 const $ = id => document.getElementById(id);
@@ -692,6 +795,7 @@ function loadSample(i) {
   $('strict').checked=false;
   replaceCases(sampleCases(s));
 }
+let privacy=location.hash==='#ai';
 function layout() {
   document.documentElement.lang=ko?'ko':'en';
   for (const item of document.querySelectorAll('[data-ko]')) {
@@ -709,6 +813,14 @@ function layout() {
   $('archive').hidden=!archived;
   $('live').setAttribute('aria-pressed',!archived);
   $('saved').setAttribute('aria-pressed',archived);
+  $('rulePanel').hidden=privacy;
+  $('aiPanel').hidden=!privacy;
+  $('ai').setAttribute('aria-pressed',privacy);
+  if (privacy) {
+    $('live').setAttribute('aria-pressed',false);
+    $('saved').setAttribute('aria-pressed',false);
+    replyPanel($,t,ko);
+  }
   $('groups').open=archived;
   if (cases) {
     invalidate();
@@ -717,8 +829,14 @@ function layout() {
   }
 }
 
-$('live').onclick=()=>{archived=false;layout();};
-$('saved').onclick=()=>{archived=true;layout();};
+function switchTool(mode) {
+  privacy=mode==='ai';archived=mode==='saved';
+  try { history.replaceState(null,'',privacy?'#ai':mode==='saved'?'#saved':'#live'); } catch {}
+  layout();
+}
+$('live').onclick=()=>switchTool('live');
+$('ai').onclick=()=>switchTool('ai');
+$('saved').onclick=()=>switchTool('saved');
 $('lang').onclick=()=>{ko=!ko;layout();};
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;update();});
 $('preset').onchange=()=>loadSample($('preset').selectedIndex);
