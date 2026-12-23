@@ -275,6 +275,7 @@ function loadSample(i) {
   $('strict').checked=false;
   replaceCases(sampleCases(s));
 }
+let privacy=location.hash==='#ai';
 function layout() {
   document.documentElement.lang=ko?'ko':'en';
   for (const item of document.querySelectorAll('[data-ko]')) {
@@ -292,6 +293,14 @@ function layout() {
   $('archive').hidden=!archived;
   $('live').setAttribute('aria-pressed',!archived);
   $('saved').setAttribute('aria-pressed',archived);
+  $('rulePanel').hidden=privacy;
+  $('aiPanel').hidden=!privacy;
+  $('ai').setAttribute('aria-pressed',privacy);
+  if (privacy) {
+    $('live').setAttribute('aria-pressed',false);
+    $('saved').setAttribute('aria-pressed',false);
+    replyPanel($,t,ko);
+  }
   $('groups').open=archived;
   if (cases) {
     invalidate();
@@ -300,8 +309,14 @@ function layout() {
   }
 }
 
-$('live').onclick=()=>{archived=false;layout();};
-$('saved').onclick=()=>{archived=true;layout();};
+function switchTool(mode) {
+  privacy=mode==='ai';archived=mode==='saved';
+  try { history.replaceState(null,'',privacy?'#ai':mode==='saved'?'#saved':'#live'); } catch {}
+  layout();
+}
+$('live').onclick=()=>switchTool('live');
+$('ai').onclick=()=>switchTool('ai');
+$('saved').onclick=()=>switchTool('saved');
 $('lang').onclick=()=>{ko=!ko;layout();};
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;update();});
 $('preset').onchange=()=>loadSample($('preset').selectedIndex);

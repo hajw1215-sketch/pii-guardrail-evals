@@ -19,12 +19,14 @@
 <body>
 <header><div class="wrap top">
   <span class="brand">{{mark}}RedactDiff</span>
-  <span class="version">v0.5.0</span>
-  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
+  <span class="version">v0.6.0</span>
+  <nav><button id="live" aria-pressed="true" data-ko="규칙 실험실">Playground</button><button id="ai" aria-pressed="false" data-ko="AI 유출 검사">AI leaks</button><button id="saved" aria-pressed="false" data-ko="벤치마크">Benchmarks</button></nav>
   <div class="links"><button id="lang">한국어</button><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals">GitHub ↗</a></div>
 </div></header>
 <main class="wrap">
   <noscript>Enable JavaScript for the interactive playground.</noscript>
+  {{leaks.html}}
+  <div id="rulePanel">
   <div class="lead flex">
     <div><h1 id="title"></h1><p id="intro"></p></div>
     <button id="export" class="primary" disabled><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg><span data-ko="보고서 저장">Export report</span></button>
@@ -102,6 +104,7 @@ python -m guardrail_evals diff --before examples.rules:old --after examples.rule
     <div class="scroll"><table id="matrix"><thead><tr><th data-ko="입력 문장">Test input</th><th data-ko="정답">Expected</th><th data-ko="변경 전">Before</th><th data-ko="변경 후">After</th><th data-ko="결과">Outcome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <div id="pages" class="line"><button id="prev" data-ko="이전">Previous</button><span id="page"></span><button id="next" data-ko="다음">Next</button></div>
   </section>
+  </div>
   <footer class="flex"><span data-ko="브라우저 안에서만 처리합니다. 새로고침하면 입력이 사라집니다.">Runs locally in this tab. Reloading clears your edits.</span>
     <div class="line"><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3" target="_blank" rel="noopener noreferrer" data-ko="사용 의견 남기기 ↗">First-run feedback ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.md">Python CLI ↗</a><a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/main/REDACTDIFF.ko.md">한국어 가이드 ↗</a></div>
   </footer>
@@ -120,10 +123,12 @@ python -m guardrail_evals diff --before examples.rules:old --after examples.rule
   <p data-ko="그룹별 통계와 오류·해결 사례의 ID를 포함합니다. 문장 원문과 정규식은 제외합니다.">Includes group counts and case IDs for errors and fixes. Input text and regex rules are excluded.</p>
   <div class="line"><button class="primary" id="json">JSON</button><button id="md">Markdown</button></div>
 </dialog>
+<script id="privacyRules" type="application/json">{{privacy}}</script>
 <script id="reports" type="application/json">{{reports}}</script>
 <script id="worker" type="text/plain">{{engine.js}}</script>
 <script>
 {{data.js}}
+{{leaks.js}}
 {{app.js}}
 </script>
 </body></html>

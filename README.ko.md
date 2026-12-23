@@ -1,5 +1,9 @@
 [![RedactDiff — 개인정보 탐지 규칙을 바꾸면 어떤 사례를 놓칠까요?](brand/banner.png)](https://hajw1215-sketch.github.io/pii-guardrail-evals/)
 
+**[AI 답변 유출 검사](https://hajw1215-sketch.github.io/pii-guardrail-evals/?v=060#ai)** · [GitHub Actions 설정](AI-CHECK.md#ai-답변-검사) · [v0.6.0](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/tag/v0.6.0)
+
+**유출 예시 → 수정된 예시**를 눌러 결과를 비교하세요. 생성된 답변에 개인정보나 지정한 문구가 있는지 외부 AI 호출 없이 검사합니다. GitHub 작업 요약에서 원문을 제외합니다.
+
 **[규칙 실험실 열기](https://hajw1215-sketch.github.io/pii-guardrail-evals/)** · [Python 사용법](REDACTDIFF.ko.md) · [의견 남기기](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3) · [English](README.md)
 
 RedactDiff는 두 개인정보 탐지 함수에 같은 예문을 넣고 결과를 비교합니다. 규칙을 바꾸면서 어떤 오탐을 고쳤고, 어떤 개인정보를 새로 놓쳤는지 코드 리뷰에서 확인할 수 있습니다.
@@ -56,7 +60,7 @@ RedactDiff | PASS | 8 cases
 2. 예문마다 탐지 여부를 표시합니다. 한 행에서 하나라도 찾으면 탐지로 처리하므로 일부만 가려지는 문제는 따로 검사하세요.
 3. [GitHub Actions](.github/workflows/redactdiff.yml)에 연결합니다. 기본값은 어느 한 그룹이라도 오탐률이 오르거나 탐지율이 내려가면 실패합니다. `--strict`는 고친 사례가 새 오류를 상쇄해도 실패합니다.
 
-웹 실험실은 JavaScript 정규식을 사용합니다. 실제 배포할 Python 함수로도 결과를 확인하세요. [오프라인 HTML 다운로드](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.5.0/RedactDiff-0.5.0.html)도 가능합니다.
+웹 실험실은 JavaScript 정규식을 사용합니다. 실제 배포할 Python 함수로도 결과를 확인하세요. [오프라인 HTML 다운로드](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.6.0/RedactDiff-0.6.0.html)도 가능합니다.
 
 ## 어디에서 막히셨나요?
 

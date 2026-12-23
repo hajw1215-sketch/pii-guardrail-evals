@@ -52,3 +52,29 @@ jobs:
             --after examples.presidio_rules:candidate --cases examples/cases.jsonl \
             --strict --format json > "$RUNNER_TEMP/report.json"
           python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['fixed']['count']==2 and r['persistent']['count']==0" "$RUNNER_TEMP/report.json"
+
+  ai-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - uses: ./
+        with:
+          cases: examples/ai-safe.jsonl
+      - name: Verify a synthetic leak fails without exposing the reply
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as tmp:
+              summary = pathlib.Path(tmp) / "summary"
+              proc = subprocess.run([sys.executable, "-I", "scripts/check_outputs.py"],
+                  env=dict(os.environ, REDACTDIFF_CASES="examples/ai-leak.jsonl",
+                           GITHUB_STEP_SUMMARY=str(summary)), capture_output=True, text=True)
+              report = summary.read_text()
+              assert proc.returncode == 1 and "2 flagged / 3 checked" in report
+              assert "example.org" not in report + proc.stdout + proc.stderr
+          PY

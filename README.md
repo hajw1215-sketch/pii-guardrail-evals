@@ -1,5 +1,9 @@
 [![RedactDiff — Test a PII rule change. See what it misses.](brand/banner.png)](https://hajw1215-sketch.github.io/pii-guardrail-evals/)
 
+**[Check an AI reply](https://hajw1215-sketch.github.io/pii-guardrail-evals/?v=060#ai)** · [Add GitHub Actions](AI-CHECK.md) · [v0.6.0](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/tag/v0.6.0)
+
+Try **Leaky reply → Fixed reply**. Check generated text for potential personal data and protected values before a pull request lands. Local rules run without an API key. The job summary omits reply text.
+
 **[Try the playground](https://hajw1215-sketch.github.io/pii-guardrail-evals/)** · [Python guide](REDACTDIFF.md) · [Give feedback](https://github.com/hajw1215-sketch/pii-guardrail-evals/issues/3) · [한국어](README.ko.md)
 
 RedactDiff compares two PII detectors on the same labeled examples. See which rows a change fixes, which it breaks, and whether to stop a pull request.
@@ -65,7 +69,7 @@ Change `examples.rules:fixed` to `examples.rules:new` to reproduce the miss on `
 2. Label each example with the decision you expect. Use one decision per row. A match anywhere in the row counts as a hit, so partial redaction needs a separate check.
 3. [Run it in GitHub Actions](.github/workflows/redactdiff.yml). By default a higher false positive rate or lower recall in any group fails the check. Use `--strict` to catch every new error, even when a fix offsets it.
 
-The playground uses JavaScript regexes. Confirm behavior with the Python functions you ship. [Download the offline playground](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.5.0/RedactDiff-0.5.0.html) to work without a network connection.
+The playground uses JavaScript regexes. Confirm behavior with the Python functions you ship. [Download the offline playground](https://github.com/hajw1215-sketch/pii-guardrail-evals/releases/download/v0.6.0/RedactDiff-0.6.0.html) to work without a network connection.
 
 ## What did you try?
 

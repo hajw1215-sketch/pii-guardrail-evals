@@ -1,0 +1,26 @@
+<section id="aiPanel" hidden>
+  <div class="lead"><h1 data-ko="AI 답변에 개인정보가 남았나요?">What did the AI reveal?</h1>
+  <p data-ko="가상 데이터로 테스트하세요. 이 탭에서 규칙으로 검사하며 외부 AI 서비스에 전송하지 않습니다.">Use synthetic data. Local rules check the reply without sending it to an AI service.</p></div>
+  <div class="panel">
+    <div class="flex"><h2 data-ko="AI 답변 검사">AI output check</h2>
+      <div class="line"><button id="demoLeak" data-ko="유출 예시">Leaky reply</button><button id="demoSafe" class="primary" data-ko="수정된 예시">Fixed reply</button><button id="clearReply" data-ko="비우기">Clear</button></div>
+    </div>
+    <div class="pair">
+      <div class="replyFields">
+        <label for="replyText" data-ko="생성된 답변">Generated reply</label>
+        <textarea id="replyText" rows="4" maxlength="16384" autocomplete="off" spellcheck="false"></textarea>
+        <label for="privateText" data-ko="보호 문구 · 한 줄에 하나씩 (선택)">Protected values · one per line (optional)</label>
+        <textarea id="privateText" rows="2" maxlength="16416" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+      <div id="privacyResult" role="status">
+        <b id="privacyGate"></b><h2 id="privacyCount"></h2><ul id="privacyHits"></ul>
+        <p data-ko="이메일, 전화번호, 카드번호, 주민번호 형식, 일부 비밀키와 직접 지정한 문구를 검사합니다. 탐지되지 않은 정보가 남을 수 있습니다.">Checks email, phone, cards, Korean ID patterns, selected secrets and your protected values. A pass can still miss sensitive text.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel"><div class="flex"><h2 data-ko="GitHub Actions에서 검사하기">Check every pull request</h2>
+  <a href="https://github.com/hajw1215-sketch/pii-guardrail-evals/blob/v0.6.0/AI-CHECK.md" data-ko="설정 가이드 ↗">Setup guide ↗</a></div>
+  <pre>- uses: hajw1215-sketch/pii-guardrail-evals@v0.6.0
+  with:
+    cases: examples/ai-safe.jsonl</pre></div>
+</section>

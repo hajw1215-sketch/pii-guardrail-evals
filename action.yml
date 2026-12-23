@@ -1,0 +1,13 @@
+name: RedactDiff AI output check
+description: Fail when synthetic AI output fixtures contain potential personal data or protected values
+inputs:
+  cases:
+    required: true
+    description: UTF-8 JSONL path relative to the checked-out workspace
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        REDACTDIFF_CASES: ${{ inputs.cases }}
+      run: python -I "$GITHUB_ACTION_PATH/scripts/check_outputs.py"

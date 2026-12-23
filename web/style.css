@@ -138,3 +138,17 @@ h1{font-size:24px}
 #filters{gap:0}
 }
 @media(max-width:360px){.version{display:none}.links{gap:6px}#counts{font-size:12px}.bar{font-size:12px}}
+
+#aiPanel .lead{margin:28px 0 20px}
+.replyFields{display:grid;gap:9px;min-width:0}
+.replyFields textarea{resize:vertical;width:100%;font:inherit;line-height:1.6}
+#privacyResult{background:var(--quiet);padding:23px;border-radius:13px;display:flex;flex-direction:column;align-items:flex-start}
+#privacyResult[data-state=fail]{background:#fff3ed;color:#963c28}
+#privacyResult[data-state=pass]{background:#e5f7ef;color:var(--accent)}
+#privacyGate{font:600 13px monospace;letter-spacing:.08em}
+#privacyCount{font-size:clamp(20px,3vw,27px);margin:12px 0}
+#privacyHits{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 14px;gap:7px}
+#privacyHits li{background:white;border-radius:6px;padding:5px 12px;font-weight:600}
+#privacyResult p{margin:auto 0 0;color:var(--muted)}
+#aiPanel pre{white-space:pre-wrap;color:#b9ffe3;background:#142f2d;padding:16px;border-radius:9px}
+@media(max-width:860px){.top{flex-wrap:wrap}nav{gap:14px;margin-left:0}nav button{font-size:13px}}

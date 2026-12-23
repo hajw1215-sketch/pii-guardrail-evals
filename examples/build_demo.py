@@ -27,7 +27,8 @@ def main() -> None:
     html = (web / "template.html").read_text(encoding="utf-8")
     mark = (ROOT / "brand/mark.svg").read_text(encoding="utf-8").strip()
     html = html.replace("{{icon}}", quote(mark)).replace("{{mark}}", mark)
-    for name in ("style.css", "engine.js", "data.js", "app.js"):
+    html = html.replace("{{privacy}}", (ROOT / "guardrail_evals/leaks.json").read_text(encoding="utf-8"))
+    for name in ("leaks.html", "leaks.js", "style.css", "engine.js", "data.js", "app.js"):
         html = html.replace("{{" + name + "}}", (web / name).read_text(encoding="utf-8"))
     page.write_text(html.replace("{{reports}}", encoded), encoding="utf-8", newline="\n")
 

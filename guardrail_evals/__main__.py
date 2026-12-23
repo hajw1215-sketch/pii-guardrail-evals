@@ -29,7 +29,7 @@ def _load(spec: str, side: str) -> Detector:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m guardrail_evals", description="RedactDiff")
-    commands = parser.add_subparsers(required=True)
+    commands = parser.add_subparsers(required=True, dest="command")
     diff = commands.add_parser(
         "diff", help="compare two PII detectors on labeled cases", allow_abbrev=False
     )
@@ -42,7 +42,13 @@ def main(argv: list[str] | None = None) -> int:
         "--max-ids", type=int, default=5, help="examples per error category (default 5)"
     )
     diff.add_argument("--strict", action="store_true", help="fail on any newly incorrect case")
+    scan = commands.add_parser("scan", help="check AI output JSONL for possible leaks", allow_abbrev=False)
+    scan.add_argument("--cases", type=Path, required=True)
+    scan.add_argument("--format", choices=["text", "markdown", "json"], default="text")
     args = parser.parse_args(argv)
+    if args.command == "scan":
+        from .leaks import run
+        return run(args.cases, args.format)
     custom = (args.before, args.after, args.cases)
     if args.demo and any(v is not None for v in custom):
         diff.error("use --demo alone or supply --before, --after and --cases together")

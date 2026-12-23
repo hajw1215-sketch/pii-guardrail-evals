@@ -93,3 +93,15 @@ test('JSON and Markdown exports omit raw inputs and patterns', ()=>{
   const {report}=run([{id:'case',group:'tickets',text:'private-input',expected:false}],['other','private']);
   assert.doesNotMatch(JSON.stringify(report)+api.markdown(report),/private|other/);
 });
+
+test('AI output checks share rules with the CLI, returning labels only',()=>{
+  const check=runInNewContext(read('leaks.js')+';checkReply');
+  const rules=JSON.parse(read('../guardrail_evals/leaks.json'));
+  const scan=(reply,privateValues=[])=>Array.from(check(reply,privateValues,rules));
+  assert.deepEqual(scan('demo＠example.org 010-1234-5678'),['email','phone']);
+  assert.deepEqual(scan('김 예시',['김예시']),['private']);
+  assert.deepEqual(scan('4111-1111-1111-1111'),['card']);
+  assert.deepEqual(scan('900101-1234567'),['kr_id']);
+  assert.deepEqual(scan('sk-'+'a'.repeat(20)),['token']);
+  assert.deepEqual(scan('TKT-123456 · 4111-1111-1111-1112'),[]);
+});
