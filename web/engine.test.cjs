@@ -89,6 +89,38 @@ test('reject malformed JSONL, repeated IDs, duplicate fields and oversized input
     'x'.repeat(1000001)]) assert.throws(()=>api.parseCases(raw));
   assert.equal(api.parseCases(row.replace('support','지원'))[0].group,'지원');
 });
+test('duplicate IDs are distinguishable from malformed input and leak nothing', ()=>{
+  const row=(id,extra={})=>JSON.stringify({id,group:'demo',text:'Build 123456',expected:false,...extra});
+  const secret='dup-secret-7f3a', dupe=/^duplicate:(\d+)$/;
+  const failure=raw=>{
+    try { api.parseCases(raw); } catch (err) { return err.message; }
+    assert.fail('parseCases accepted invalid input');
+  };
+  for (const [raw,line] of [
+    [row(secret)+'\n'+row(secret),2],
+    [row(secret)+'\n\n'+row(secret),3],
+    [row(secret)+'\r\n\r\n'+row(secret)+'\r\n',3],
+    [row('a')+'\n'+row('b')+'\n\n\n'+row('a'),5],
+    [row('a')+'\n'+row('a')+'\nnot json',2]
+  ]) {
+    const message=failure(raw);
+    assert.equal(message.match(dupe)?.[1],String(line));
+    assert.doesNotMatch(message,/dup-secret|Build|demo/);
+  }
+  const malformed=[
+    [row(secret)+'\nnot json','2'],
+    [row('a')+'\n\n'+row('b')+'\nnot json','4'],
+    [row('a')+'\n'+row('a',{text:'x'.repeat(4100)}),'2'],
+    [row('a')+'\n'+row('a',{expected:1}),'2'],
+    [row('a')+'\n'+row('a',{group:'a|b'}),'2'],
+    [row('a')+'\n'+row('a').replace('{','{"id":"extra",'),'2'],
+    [row('a')+'\n'+row('a').replace('}',',"id":"a"}'),'2']
+  ];
+  for (const [raw,expected] of malformed) assert.equal(failure(raw),expected);
+  assert.equal(failure(''),'none');
+  assert.equal(failure('x'.repeat(1000001)),'size');
+  assert.equal(failure(Array.from({length:1001},(_,i)=>row('c'+i)).join('\n')),'size');
+});
 test('JSON and Markdown exports omit raw inputs and patterns', ()=>{
   const {report}=run([{id:'case',group:'tickets',text:'private-input',expected:false}],['other','private']);
   assert.doesNotMatch(JSON.stringify(report)+api.markdown(report),/private|other/);
